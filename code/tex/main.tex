@@ -59,9 +59,17 @@
 %\include{Chapters/Concluziile-Proiectului} % Ce concluzii am după munca la proiect.
 
 % Bibliografia
+%\cite{key}        % citation in the text, e.g. [1]
+%\parencite{key}   % citation in parentheses
+%\textcite{key}    % Author (2020) style
+%\nocite{key}      % adds the entry to the bibliography without showing a citation
+%\nocite{*}        % adds every entry from the .bib file
+
+\nocite{*} % doar pentru test, ca sa verific ca merge sa printez bibliografia
+% ca sa poata printa bibliografia, trebuie sa o citezi in teza mai intai cu \cite
 \printbibliography[heading=bibintoc,title={BIBLIOGRAFIE}]
-\printbibliography[heading=none]
-\printbibliography
+%\printbibliography[heading=none]
+%\printbibliography
 
 % Anexele.
 % Probabil așa ar trebui precizate anexele. Este Corect ???
