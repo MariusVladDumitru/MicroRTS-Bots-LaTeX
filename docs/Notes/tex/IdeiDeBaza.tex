@@ -178,7 +178,6 @@ Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de Micr
     \item \textbf{Constrângerea sau grupul de constrângeri aplicabile asupra meciului curent}.
 
         Vezi următoarea secțiune legată de constrângeri.
-
 \end{enumerate}
 
 Experimentele vor fi stocate sub formă de fișier .json. ??
@@ -220,7 +219,9 @@ Prin urmare \textbf{ \color{red}{Win Conditions (condițiile, regulile de câșt
 Se aplică toate regulile prezentate pentru grupurile predefinite de constrângeri, cu excepțiile:
 \begin{itemize}
     \item Un grup predefinit de tip Win Conditions poate avea minim un membru. DE CE ?? - pentru că există situații unde vreau numai o singură condiție de win, iar așa o pot opține ușor.
+
     \item Un grup predefinit de tip Win Conditions trebuie OBLIGATORIU asociat fiecărui meci dintr-un experiment. DE CE ?? - altfel cum aș ști cum se câștigă meciul, cum aș sti când trebuie să mă opresc.
+
     \item În proiect nu există un singur grup predefinit de tip Win Conditions, pot avea oricâte vreau, din acest motiv, trebuie găsită o modalitate de a face diferența dintre grupurile predefinite de tip Win Conditions și toate celelalte.
 \end{itemize}
 
@@ -290,6 +291,7 @@ Fiecare din cele 3 elemente ale setup-ului experimental comunică cu celelalte(e
 \subsection{Unde rulează cele 3 module}
 \begin{enumerate}
     \item Agenții rulează întotdeauna pe un server separat, în cadrul modulului "Agents Module" altul decât cel/cele pe care se află celelalte 2 componente, OBLIGATORIU cu GPU. Acesta poate fi Google Colab sau server propriu.
+
     \item MicroRTS și Managerul rulează pe același server, dar, din cauza folosirii TCP/UDP/IP, ar putea rula fiecare pe câte un server separat. Nu este neapărat nevoie de GPU (revin aici dacă este nevoie).
 \end{enumerate}
 
@@ -324,13 +326,20 @@ ASta este o prioritate de tip low, nu trebuie sa pierzi o gramanda de timp pe as
 
 Treaba asta e nice to have, dar merge si fara, sunt multe alte lucruri multi mai importate decat asta, deci nu are rost sa pierzi multi timp pe ea.
 
-\subsection{Modulul MicroRTS - descriere generală}
-Modulul MicroRTS este format din însuși jocul MicroRTS, in format .jar - MicroRTS.jar.
+\section{Loguri}
+Vreau să nu uit ideea că fiecare modul își tine evidența, în loguri proprii, asupra a TOT CEEA CE FACE.
 
-Ca modul,la nivel macro, are trei mari roluri:
+Deci nimic nu trebuie să rămână nelogat, totul este logat și tinut evidența.
+
+\subsection{Modulul MicroRTS - descriere generală}
+Modulul MicroRTS reprezintă jocul MicroRTS, in format .jar - MicroRTS.jar.
+
+Ca modul,la nivel general, are trei mari roluri:
 \begin{itemize}
     \item Să execute simularea.
+
     \item Să ofere suport pentru vizualizarea meciului în timp real.
+
     \item Să îmi ofere suport pentru un Map Editor - să pot crea și modifica hărți (nu cred că are funcționalizatea asta implementată dar iese ușor din vizualizatorul deja implementat).
 \end{itemize}
 
@@ -348,32 +357,30 @@ Funcțiile jocului MicroRTS(descriere generală):
 
             \item Să inițializeze meciul, conform datelor primite din exterior:
                 \begin{enumerate}
-                    \item Să inițializeze harta:
+                    \item \underline{Să inițializeze harta}:
                         \begin{itemize}
-                            \item Să încarce harta pe baza numelui și locaței hărții.
+                            \item Să încarce harta pe baza numelui și locaței hărții. Să citească dimensiunea hărții.
 
-                            \item Numărul de jucători. Este specificat de hartă. Fiecare hartă este făcută pentru un anumit număr de jucători.
+                            \item Să citească numărul de jucători ai hărții (fiecare hartă are un număr fixat de jucători).
 
-                            \item Să încarce pozițiile inițiale ale: zidurilor, resurselor, clădirilor și unităților inițiale ale tuturor jucătorilor (geografia hărții).
+                            \item Să încarce geografia hărții adică pozițiile inițiale ale zidurilor, resurselor, clădirilor, unităților inițiale, pentru toți jucătorii.
 
-                            \item Să inițializeze valorile inițiale ale: zidurilor(nu cred ca zidurile au orice fel de valor dar las asa), resurse.
+                            \item Să inițializeze valorile inițiale ale: zidurilor(nu cred ca zidurile au orice fel de valor dar las asa), resurselor.
                         \end{itemize}
 
-                    \item Să inițializeze jucătorii:
+                    \item \underline{Să inițializeze jucătorii}:
                         \begin{itemize}
-                            \item Asocierea Player n - AI("Agents Module + Java). Trebuie să știe de la care AI se asteaptă să primească comenzi ca să joace jucătorul n.
+                            \item În funcție de numărul de jucători, jocul trebuie să cunoască asocierea Player - Agent(Python sau Java). În baza acesteia, jucătorul n va juca conform comenzilor transmise de Agentul asociat aka când vin comenzi de la Agentul X, va ști care player trebuie să joace.
 
-                            \item Să inițializeze valorile inițiale ale: atributelor clădirilor, atributelor unităților conform constrângerilor meciului(daca există), hărții(dacă există), valori default. NOTA: trebuie să văd aici daca le primeste complet din exterior sau calculează el ceva.
+                            \item Să inițializeze valorile inițiale pentru: atribute clădiri, atribute unități, conform constrângerilor meciului(daca există), hărții(dacă există), valori default. NOTA: trebuie să văd aici daca le primeste complet din exterior sau calculează el ceva.
                         \end{itemize}
                 \end{enumerate}
 
+           \item Să primească și să execute comenzile de la Manager. (buclă) ( care sunt acestea ???)
 
-           \item Să primească și să execute comenzile de stare de la Manager. (buclă)
+           \item Să primească și să execute comenzile agenților care controlează jucătorii. (buclă)
 
-           \item Să primească și să execute comenzile de jucat de la agenți. (buclă)
-
-           \item Să transmită agenților noul gamestate de fiecare dată când se modifică. (buclă)
-
+           \item Atunci când gamestate-ul(sitația(configurația) curentă a meciului) se modifică, jocul îl transmite către Manager care, mai apoi, îl transmite către Agenți. (buclă)
         \end{enumerate}
 
     \item \textbf{ \color{red}{Să ofere un vizualizator pentru a vedea meciul în timp real.} }
@@ -382,23 +389,278 @@ Funcțiile jocului MicroRTS(descriere generală):
 
     \item Să ofere AI-urile incluse în joc(scrie în java), sub formă de jucători virtuali pentru meciuri.
 
-    \item Să ofere un client intern prin care se face comunicarea cu exteriorul.
+    \item Să ofere un client intern prin care se face comunicarea cu exteriorul. Comunicare cu exteriorul se face NUMAI prin acest client intern care se conectează la Manager.
+
+    \item Să anunțe Managerul despre orice fel de eroare apărută.
+
+    \item Își tine evidența asupra activități sale în log-uri proprii.
+\end{enumerate}
+
+\section{Modulul Manager}
+Modului Manager reprezintă liantul, elementul de legătură dintre joc și Agenți.
+
+Ca modul, la nivel general, are următoarele mari roluri:
+\begin{enumerate}
+    \item Să gestioneze un server la acesta se vor conecta toate instanțele celorlalte două module.
+
+    \item Să gestioneze perechile de instanțe unice (MicroRTS-"Modul Agenți").
+
+    \item Să comande și să controleze toate perechile unice (MicroRTS-"Modul Agenți).
+
+    \item Să colecteze, să agrege (să pună împreună) date experimentale.
+
+    \item Să prezinte sub formă de grafice datele experimentale colectate ca să putem trage anumite concluzii.
+
+    \item Să tină log-uri asupra tuturor activităților pe care le face cu scop de debugging.
+\end{enumerate}
+
+Funcțiile Modulului Manager, la modul general: % cam asta e ceea ce vreau de la manager.
+\begin{enumerate}
+    \item Să gestioneze un server intern la care se vor conecta perechile de instanțe unice MicroRTS-"Modul Agenți".
+
+    \item Să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți".
+
+    \item Să citească informația care Îi spune câte experimente trebuie să ruleze într-o sesiune - unul sau mai multe. Adica am sesiuni - grupuri de experimente.
+
+    \item Să citească informația care Îi spune CARE EXPERIMENTE trebuie să ruleze - tot legat de ideea de sesiune.
+
+    \item Să citească configurația fiecărui experiment în parte(numărul de meciuri + configuratia fiecărui meci).
+
+    \item Să inițializeze experimentul curent(creare perechi unice MicroRTS-Modul agenti s.a.m.d).
+
+    \item Să pornească și să oprească experimentul curent.
+
+    \item Să inițializeze meciul curent.
+
+    \item Să pornească și să oprească meciul curent.
+
+    \item Să primească comenzile de la agenți, în timp real, prin trafic de rețea, să le transmită mai departe către joc, tot prin trafic rețea.
+
+    \item Să primească situația curentă a meciului(game state-ul) de la joc, în timp real, prin rețea, să o transmită mai departe, către agenți, tot prin rețea.
+
+    \item Să țină evidența, în timp real, din trafic de rețea, a win conditions și să le aplice cumulativ. Când s-au îndeplinit, să oprească meciul și să anunțe câștigătorul.
+
+    \item Să tină evidența, în timp real, din trafic de rețea, a constrângerilor și să le aplice cumulativ.
+
+    \item Să colecteze în timp real, din trafic de rețea, date experimentale.
+
+    \item Să agrege (să pună împreună) datele experimentale colectate.
+
+    \item Să prezinte, sub formă de grafice, datele experimentale colectate ca să pot trage concluzii.
+
+    \item Să tină log-uri asupra tuturor activităților pe care le face cu scop de debugging.
+\end{enumerate}
+
+\subsection{Ce înseamnă să gestioneze un server intern}
+bla bla
+
+\subsection{Ce înseamnă să citească informația despre sesiune(numărul de experimente și care experimente)}
+bla bla bla
+
+\subsection{Ce înseamnă să citească configurația unui experiment}
+Oare ce înseamnă ?????
+
+\subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
+Bla bla bla
+
+\subsection{Ce înseamnă să inițializeze un experimentul}
+Bla bla bla
+
+\subsection{Ce înseamnă să inițializeze un meci}
+bla bla bla
+
+\subsection{Ce înseamnă să țină evidența la win conditions și constrângeri pentru un meci}
+bla bla bla
+
+\subsection{Ce înseamnă să colecteze date experimentale și să le agrege}
+Bla bla bla
+
+\subsection{Ce înseamnă să tină log-uri cu propria activitate}
+bla bla bla
+
+============================================================================== DE AICI INCOLO E VARIANTA VECHE, NEORGANIZATA
+\begin{enumerate}
+    \item \textbf{ \color{red}{Să ofere un server intern la care se vor conecta Modulul MicroRTS și Modului Agenți cu ajutorul căruia for face schimb de informații.} }
+    \item \textbf{ \color{red}{Comandă și control asupra Modulului MicroRTS și Modulului Agenți:} }
+        \begin{enumerate}
+            \item Pornește și oprește automat toate instanțele de MicroRTS, toate instanțele de "Modul Agenți", toate instanțele de jucători virtuali(Agenți).
+
+            \item Creează și gestionează perechile unice de (instanță MicroRTS - instanță "Modul Agenți") - o pereche unică rulează un singur experiment.
+
+            OBSERVAȚII:
+            \begin{itemize}
+                \item Vreau să am intervenție manuală cât mai puțină, totul trebuie să se desfășoare automat cât mai mult posibil.
+
+                \item Merg pe următoarea premisă: MicroRTS + Manager rulează ambii pe același server, iar Modului Agenți rulează pe un server separat(Google Colab/Server Propriu).
+
+                \item Deși aș putea să fac un setup în care toate 3 modulele rulează pe un server separat, prefer să NU OPTEZ pentru varianta aceasta. Folosesc premisa prezentată anterior.
+
+                \item Pentru că, Modulul Agenți rulează pe o mașină separată, în principiu ar trebui pornit manual, o singură dată instanța inițială, apoi Managerul se ocupă cu gestiunea Agenților care vor reprezenta jucătorii virtuali.
+
+                \item Modulul Agenți va fi încapsulat într-un WRAPPER:
+                    \begin{itemize}
+                        \item Indiferent unde rulez Modulul Agenți(Colab/Server Propriu), mai întâi se va porni WRAPPERUL, care va avea O SINGURĂ INSTANȚĂ UNICĂ.
+
+                        \item WRAPPER-ul se va conecta la Manager.
+
+                        \item Managerul, prin WRAPPER, va putea instanția și distruge oricâte instanțe de "Modul Agenți" dorește.
+
+                        \item Deci, WRAPPERUL va fi pornit inițial, se conectează la Manager, apoi Managerul gestionează instanțierea/distrugerea obiectelor de tip "Modul Agenți".
+
+                        \item Deci, prin WRAPPER, SE CONTROLEAZĂ CREAREA DE NOI INSTANȚE "Modul Agenți" ȘI DISTRUGEREA CELOR EXISTENTE. O data ce o instanță de "Modul Agenți" a fost creată sau distrusă, WRAPPER-ul și-a terminat treaba, el nu mai face nimic.
+
+                        \item Dacă rulez pe Google Colab, folosesc o combinație de scripturi și google-colab-cli ca să execut automat o SINGURĂ INSTANȚĂ INIȚIALĂ de WRAPPER într-o SINGURA MAȘINĂ VIRTUALĂ de Google Colab, să nu fie nevoie să lansez o grămadă de mașini virtuale.
+
+                        \item Dacă rulez pe server propriu atunci:
+                            \begin{itemize}
+                                \item Fie execut manual INSTANȚA UNICĂ de WRAPPER.
+
+                                \item Fie folosesc o combinație de script-uri și systemd ca să execut automat INSTANȚA UNICĂ de WRAPPER.
+                            \end{itemize}
+
+                        \item Instanța unică de WRAPPER va rula în permanență sau până când crapă, este oprită forțat, serverul este repornit sau oprit.
+                    \end{itemize}
+
+                \item Din moment ce instanțele de MicroRTS și instanțele de "Modul Agenți" sunt împerecheate, gestiunea de instanță se va face la nivel de pereche, adică:
+                    \begin{itemize}
+                    \item Când creez o pereche nouă, voi crea o nouă instanță de MicroRTS și o nouă instanță de "Modul Agenți" pe care le voi pune împreună, le voi împerechea.
+
+                    \item Când distrug o pereche, voi distruge atât instanța de MicroRTS cât și instanța de "Modul Agenți" asociată/legată în pereche.
+
+                    \item DECI, ca idee de bază, când o creez pe una, o creez și pe cealaltă; la fel, când o distrug pe una, o distrug și pe cealaltă.
+
+                    \item ATENȚIE: dacă, vre-o instanță de MicrRTS/ instanță de "Modul Agenți" din pereche, se "pierde"/"dispare brusc", din varii motive(sa pierdut conexiunea la server, sa luat lumina, a fost oprită forțat, etc.), atunci Managerul consideră că un membru al perechii sa distrus din cauze externe(adica nu la distrus el) va invalida perechea și astfel va distruge forțat și celalalt membru al perechii astfel distrugând perechea(niciun membru component nu mai există).
+
+                    \item ATENȚIE: Dacă una/mai multe/toate instanțele de "Modul Agenți" si-au pierdut conexiunea cu perechea lor(instanța de MicroRTS pereche), atunci WRAPPER-ul este cel care distruge instanțele de "Modul Agenti" care au rămas fără pereche și dă eroare.
+
+                    \item ATENȚIE: Analog, daca una/mai multe/toate instanțele de "MicroRTS" si-au pierdut conexiunea cu perechea lor(instanța de Modul Agenti pereche) atunci Managerul este cel care distruge instațele de "MicroRTS" rămase fără pereche și dă eroare. Deci dacă legătura dintre Manager și WRAPPER e tăiată brusc atunci punem spune că Managerul distruge toate instanțele de MicroRTS și dă eroare. TINE MINTE CĂ LEGĂTURA MicroRTS-"Modul Agenti" trece întotdeauna prin Manager.
+
+                    \item Dacă nu pot crea un membru al perechii, din varii motive, NU VOI INCERCA SĂ IL CREEZ ȘI PE CELĂLALT, dau eroare că nu am putut crea perechea.
+                    \end{itemize}
+            \end{itemize}
+
+            \item Pornește și oprește unu singur experiment sau mai multe, în paralel.
+
+            \item Pornește și oprește meci.
+
+            \item Instanțiază perechea MicroRTS-"Modul Agenți"
+
+            \item \color{red}{Primește comezile de la agenți și le transmite mai departe către joc, în timp real}
+
+            \item \color{red}{Primește situația curentă a meciului și o transmite mai departe, către agenți, în timp real.}
+
+            \item \color{red}{Ține evidența evoluției comenzilor date de agenți și a evoluției gamestate-ului cu scopul colectării și agregării de date}
+
+            \item \color{red} Ține evidența win conditions și le aplică atunci când se îndeplinesc.
+
+            \item Oprește meciul și anunță câștigătorul atunci când s-au îndeplinit win conditions
+
+            \item Ține evidența constrângerilor și le aplică când s-au îndeplinit.
+%            \item Ce se întâmplă când se rulează un experiment(nivel general):
+%                \begin{enumerate}
+%                    \item Citește configurația experimentului: nr. de meciuri, configurațiile pentru fiecare meci în parte.
+%
+%                    \item Ia fiecare meci la rând Îi citește configurața și îl execută.
+%
+%                    \item Ce se întâmplă când se rulează un meci:
+%                        \begin{enumerate}
+%                            \item Managerul citește configurația meciului curent.
+%                            \item Instanțiază perechea MicroRTS-"Modul Agenți"
+%                            \item Inițializează meciul prin trimiterea datelor necesare către MicroRTS și Agenți.
+%                            \item Dacă MicroRTS și Agenții nu au nimic impotrivă, începe meciul.
+%                            \item Primește gamestate-ul de la Joc și tine evidența lui.
+%                            \item Primește
+%                        \end{enumerate}
+%                \end{enumerate}
+%            \item Pornește, supraveghează, oprește experimentele:
+%                \begin{enumerate}
+%                    \item Creează perechea MicroRTS-"Modul Agenți"
+%
+%                    \item Transmite datele legate de configurația meciului către joc și Agenți.
+%
+%                    \item Jocul și agenții nu tin evidența constrângerilor.
+%
+%                    \item Pornește și oprește meciurile. (Când pornește meciul când îl oprește ???)
+%
+%                    \item \color{red}{Primește comenzile de la agenți și le transmite mai departe către joc), în timp real, de fiecare dată când agenții trimit comenzi noi.
+%
+%                    \item \color{red}{Primește situația meciului de la joc(gamestate-ul) și o transmite mai departe către joc, de fiecare dată când se modifică.
+%
+%                    \item \color{red}{În funcție de situația meciului, ține evidența, impune constrângerile cumulativ atunci când s-au împlinit.
+%                \end{enumerate}
+%
+%            \item Partea de constrângeri:
+%                \begin{enumerate}
+%                \item Transmite, către
+%                \end{enumerate}
+%
+%            \item MAI TREBUIE CEVA AICI ??????? - MAI GANDESTETE
+%
+%            \item item4
+        \end{enumerate}
+
+    \item \textbf{ \color{red}{Colectare și agregare de date.} }
+       \begin{enumerate}
+            \item Din gamestate și din comezile agenților extrage date statistice pe care apoi le agregă
+        \end{enumerate}
+
+    \item Își tine evidența asupra activități sale în log-uri proprii.
+\end{enumerate}
+
+
+Încerc să fiu mai sintetic aici, cu funcțiile modulului Manager:
+\begin{enumerate}
+\item Gestionează un server intern care face legătura dintre modulul MicroRTS și Modulul Agenți.
+
+\item Gestionează perechile de instanțe (MicroRTS-"Modul Agenți").
+
+\item Gestionează experimentele:
+    \begin{enumerate}
+        \item Citește informația care Îi spune dacă să ruleze mai multe experimente deodată(batch de experimente) sau doar un singur experiment. - de aici pleacă
+
+        \item Citește informația care Îi spune CARE experiment sau CARE experimente să le ruleze.
+
+        \item Citește configurația experimentului sau a experimentelor. (DECI MAI INTAI CITESTE LUCRURI SI DUPA TRECE LA TREABA).
+
+        \item Inițializează experimentul curent.
+
+        \item Citește numărul de meciuri și configurația,în parte, a fiecărui meci din cadrul experimentului curent.
+
+        \item Pornește și oprește o singură pereche de (MicroRTS-"Modul Agenți") care va rula numai experimentul curent.
+
+        \item Ia fiecare meci în parte, din experiment, în ordinea în care au fost definite și le execută.
+    \end{enumerate}j
+\item Gestionează meciurile:
+    \begin{enumerate}
+    \item Dacă sunt mai multe meciuri(mai mult de unu) în experimentul curent, le ia la rând, în ordinea în care au fost definite.
+
+    \item Citește configurația meciului curent( nu cumva a citit-o deja) ????
+
+    \item Inițializează meciul curent.
+
+    \item Pornește și oprește meciul curent.
+
+    \item Primește, în timp real, starea meciului(game state-ul) și o transmite mai departe către agenți.
+
+    \item Primește, în timp real, comenzile de la agenți și le transmite mai departe către joc.
+
+    \item Trimite comenzi de control către joc și către agenți, ei sunt obligați să le respecte.
+
+    \item Ține evidența win condițion și oprește jocul atunci când s-au îndeplinit toate cumulativ.
+
+    \item Ține evidența constrângerilor și le aplică atunci când s-au îndeplinit cumulativ.
+    \end{enumerate}
+\item Ține log-uri pentru tot ce face.
+
+\item Colectează date statistice din experimente, meciuri, gamestate-uri, comenzi date de agenți.
+
+\item Agregă datele statistice colectate.
+
+\item Pune datele statistice colectate pe niste grafice frumoase ca să vedem ce sa intamplat
 \end{enumerate}
 %\begin{enumerate}
 %    % MicroRTS
-%    \item \textbf{Jocul MicroRTS.}
-%        \begin{itemize}
-%            \item Jocul în sine, format .jar. Toate clasele sunt comprimate într-un singur fișier .jar
-%            \item Toată comunicarea cu exteriorul se face prin intermediul unui client intern TCP(UDP)/IP care se conectează la Manager.
-%            \item Executa simularea meciului de MicroRTS.
-%            \item Execută comenzile date de Manager(daca există).
-%            \item Execută comenzile date de jucători(agenți) pentru a juca meciul.
-%            \item Oferă agenților(jucătorilor) informații despre situația curentă de pe hartă.
-%            \item Oferă funcționalitate de Map Editor pentru crearea și editarea hărților. (probabil trebuie implementată de mine).
-%            \item Oferă jucători virtuali nativi(AI-urile din joc) scriși în java de care mă pot folosi. Vezi fișierele modului ai din joc + fișierele bin/lib/bots.
-%            \item În principiu rulează pe același calculator(server) ca si Managerul. Din cauza clientului intern de TCP(UDP)/IP, nimic nu ar împiedica ca acesta să ruleze pe serverul său propriu, separat de celelalte componente
-%        \end{itemize}
-%
+
 %    % Manager
 %    \item \textbf{Managerul}
 %        \begin{itemize}
