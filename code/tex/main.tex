@@ -18,6 +18,7 @@
 \titlulobtinut{Master}
 \advisor{\hl{Titlu Prenume NUME}} 
 
+% Setare
 \beforepreface
 
 % Lista Tabelelor
@@ -26,16 +27,13 @@
 % Lista Figurilor
 \listoffigures
 
+% Setare
 \cleardoublepage
 
-% Lista abrevierilor
-\abbreviations{
-CNN	& \textit{Convolutional Neural Network} (lb. en.; rețea neurală convoluțională)\\
-IA	& Inteligență artificială\\
-MFCC & \textit{Mel-frequency Cepstral Coefficient} (lb. en.; coeficient Mel-cepstral)\\
-RODeCAR & \textit{Romanian Deva Criminal Investigation Audio Recordings} (set de date) 
-}
+% Abrevieri(prescurtări)
+\include{Chapters/Abrevieri}
 
+% Alte Setări
 \cleardoublepage
 %\preface{}
 \afterpreface 
@@ -46,23 +44,51 @@ RODeCAR & \textit{Romanian Deva Criminal Investigation Audio Recordings} (set de
 \setcounter{page}{1}
 
 % Continutul Capitolelor
-\include{Chapters/Examples/Ch1-Introducere}
-\include{Chapters/Examples/Ch2-Notatii}
-\include{Chapters/Examples/Ch3-Tabele}
-\include{Chapters/Examples/Ch4-Citare}
+% Capitolele nu există momentan, dar le pun ca idei foarte generale de structură a tezei.
+% Bineînțeles că se poate modifica oricând, dar vreau să rețin aici ideea de bază a structurii tezei.
+% Doar un outline foarte foarte general - se poate modifica oricând.
+%\include{Chapters/Introducere} % poate aici ceva despre motivatie, de ce am făcut alegerea asta, ce doresc să obțin la final, poate ceva la modul foarte foarte general despre RL.
+%\include{Chapters/Setup-Experimental} % ce setup am folosit pentru experimente, descriere succintă a celor 3 module.
+%\include{Chapters/Modulul-MicroRTS} % descriere detaliată, arhitectură șamd.
+%\include{Chapters/Modulul-Managerul} % descriere detaliată, arhitectură șamd.
+%\include{Chapters/Modulul-Agenți} % descriere detaliată, arhitectură șamd.
+%\include{Chapters/Poate-Ceva-Despre-Algoritmii-RL/DRL.} % Mă gândesc că aici ar trebui să explic ce și cum despre RL/DRL, cum funcționează, samd.
+%\include{Chapters/Agentii-Dezvoltati-In-Proiect} % Probabil ar trebui aici să explic de ce am ales algoritmul X si nu Y. CE variații și modificări ai hiperparametrilor am făcut șamd. Ce arhitecturi au agenții dezvoltați șamd.
+%\include{Chapters/Ce-Experimente-Am-Făcut} % Ce experimente concrete am făcut.
+%\include{Chapters/Ce-Rezultate-Am-Avut} % Bineînțelez ce rezultate am obținut, comparații și paralele cu literatura de specialitate.
+%\include{Chapters/Concluziile-Proiectului} % Ce concluzii am după munca la proiect.
+
+% Bibliografia
+\printbibliography[heading=bibintoc,title={BIBLIOGRAFIE}]
+\printbibliography[heading=none]
+\printbibliography
+
+% Anexele.
+% Probabil așa ar trebui precizate anexele. Este Corect ???
+% Nu sunt sigur dacă este bine sau nu.
+\appendix
+\include{Chapters/Anexe/Anexa1}
+\include{Chapters/Anexe/Anexa2}
 
 
-% Bibliografia - posibil sa am nevoie de asta, nu stiu inca
+% NU STIU ÎNCĂ DACĂ AM NEVOIE DE URMĂTOARELE LINII - DE ÎNTREBAT:
+% Am nevoie de următoarele linii comentate ???
+% De întrebat cum listez codul sursă în lucrare. Probabil codul sursă trebuie atașat ca anexă.
+
+% Comezile astea erau aici in fisierul original, nu stiu daca am sau nu nevoie de ele.
 %\bibliographystyle{unsrt}
 %\bibliography{referinte}
-
-% Cu comanda asta printezi bibliografia
-% În Chapters/Examples/Ch4-Citare.ex este apelat \printbibliography[heading=none]
-%\printbibliography[heading=bibintoc,title={BIBLIOGRAFIE}]
 
 % Nu stiu ce este acest \appendix - DE INTREBAT
 %\appendix
 %\include{Appendix1}
 %\include{sup1}
 
+%Conținut fișier sup1.tex
+%\appendix
+%\chapter{Source codes}
+%\noindent
+%The source codes for this project are available online on \\
+%\href{https://gitlab.com/adanila/disertatie-deep-fake}{GitLab at https://gitlab.com/adanila/disertatie-deep-fake}
+%
 \end{document}
