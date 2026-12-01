@@ -9,7 +9,7 @@
 
 % Title & author
 \title{Idei De bază pentru teza de Dizertație}
-\author{Marius-Vlad Dumitru}
+\author{Me, Myself, and I}
 
 % Document
 \begin{document}
@@ -18,7 +18,6 @@
 Acest document este primul document tip notiță, îl folosesc ca să prezint ideile inițiale, generale.
 
 Din acest document au pornit primele idei. care au migrat mai departe către celelalte documente.
-
 
 \section{Motivație.}
 Am pornit de la ideea de Reinforcement Learning/Deep Reinforcement Learning.
@@ -152,7 +151,7 @@ Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de Micr
 
                 Daca valorile nu sunt precizate, se consideră valoarea default 1.
 
-            \item \textbf{Configurația hărții }:
+            \item \textbf{Configurația inițială a hărții }:
                 \begin{enumerate}
                     \item \textbf{Pozițiile de la începutul meciului ale}:
                     \begin{itemize}
@@ -419,29 +418,24 @@ Ca modul, la nivel general, are următoarele mari roluri:
     \item Să tină log-uri asupra tuturor activităților pe care le face cu scop de debugging.
 \end{enumerate}
 
-Funcțiile Modulului Manager, la modul general: % cam asta e ceea ce vreau de la manager.
+% Aici este ceea ce vreau de la Manager.
+\textbf{\underline {Funcțiile Modulului Manager, la modul general: } }% cam asta e ceea ce vreau de la manager.
 \begin{enumerate}
-    \item Să gestioneze un server intern la care se vor conecta perechile de instanțe unice MicroRTS-"Modul Agenți".
+    \item Să gestioneze un server intern la care se vor conecta perechile de instanțe unice MicroRTS-"Agents Module".
 
-    \item Să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți".
+    \item Să gestioneze perechile de instanțe unice MicroRTS-"Agents Module".
 
-    \item Să citească informația care Îi spune câte experimente trebuie să ruleze într-o sesiune - unul sau mai multe. Adica am sesiuni - grupuri de experimente.
+    \item Să gestioneze sesiunea curentă.
 
-    \item Să citească informația care Îi spune CARE EXPERIMENTE trebuie să ruleze - tot legat de ideea de sesiune.
+    \item Să gestioneze experimentul curent.
 
-    \item Să citească configurația fiecărui experiment în parte(numărul de meciuri + configuratia fiecărui meci).
+    \item Să gestioneze meciul curent.
 
-    \item Să inițializeze experimentul curent(creare perechi unice MicroRTS-Modul agenti s.a.m.d).
+    \item Să gestioneze colectarea de date statistice.
 
-    \item Să pornească și să oprească experimentul curent.
+    \item Să gestioneze propriile log-uri de funcționare.
+   =========================================
 
-    \item Să inițializeze meciul curent.
-
-    \item Să pornească și să oprească meciul curent.
-
-    \item Să primească comenzile de la agenți, în timp real, prin trafic de rețea, să le transmită mai departe către joc, tot prin trafic rețea.
-
-    \item Să primească situația curentă a meciului(game state-ul) de la joc, în timp real, prin rețea, să o transmită mai departe, către agenți, tot prin rețea.
 
     \item Să țină evidența, în timp real, din trafic de rețea, a win conditions și să le aplice cumulativ. Când s-au îndeplinit, să oprească meciul și să anunțe câștigătorul.
 
@@ -457,35 +451,199 @@ Funcțiile Modulului Manager, la modul general: % cam asta e ceea ce vreau de la
 \end{enumerate}
 
 \subsection{Ce înseamnă să gestioneze un server intern}
-bla bla
+Modulul Manager oferă un server intern folosit pentru legătura dintre joc și agenți.
 
-\subsection{Ce înseamnă să citească informația despre sesiune(numărul de experimente și care experimente)}
-bla bla bla
+Jocul și agenții au un client propriu care se conectează la serverul oferit de Manager. Prin acest server, jocul și agenții fac schimb de informații, ei nu comunică direct.
 
-\subsection{Ce înseamnă să citească configurația unui experiment}
-Oare ce înseamnă ?????
+De asemenea, prin acest server, rezultatele experimentelor sunt colectate și mai apoi agregate cu scopul stocării lor, extragerii de grafice, de concluzii, totul pentru îmbunătățirea agenților RL/DRL.
+
+Toate acestea se fac pe baza traficului de rețea.
+
+Managerul are întotdeauna o instanță unică deci serverul său intern este tot o singură instanță.
+
+Managerul este responsabil cu pornirea și oprirea serverului intern.
+
+Managerul este responsabil cu gestiunea erorilor legate de serverul intern.
+
+Managerul este responsabil cu menținerea log-urilor legate de serverul intern.
+
+\subsection{Ce înseamnă să gestioneze sesiunea curentă}
+O sesiune = un singur / mai multe experimente grupate împreună pe care vreau să le execut.
+
+Înainte de a pune sistemul la treabă, trebuie să fac anumite lucruri, anume:
+\begin{itemize}
+    \item Trebuie să creez experimentele (toate)
+
+    \item Trebuie să grupez experimentele în sesiuni.
+\end{itemize}
+
+Atunci când vreau să folosesc sistemul, pur și simplu îi spun care din sesiune vreau să o execute.
+
+Prin urmare, a gestiona o sesiune înseamnă:
+\begin{enumerate}
+    \item Să inițializeze sesiunea:
+        \begin{itemize}
+            \item Să citească numele sesiunii.
+
+            \item Să citească numărul de experimente din sesiunea curentă.
+
+            \item Să citească flag-ul care indică dacă experimentele vor fi rulate în paralel sau unul după altul (dacă sesiunea are un singur experiment, atunci flag-ul nu face nimic).
+
+            \item Să inițializeze fiecare experiment în parte.
+        \end{itemize}
+
+        \item Să ruleze sesiunea.
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să inițializeze un experiment.}
+Să inițializeze un experiment înseamnă:
+\begin{enumerate}
+    \item Să citească numele experimentului.
+
+    \item Să citească numărul de meciuri din experiment.
+
+    \item Să inițializeze fiecare meci în parte.
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să inițializeze un meci.}
+Să inițializeze un meci înseamnă:
+\begin{enumerate}
+\item Să citească numărul de jucători.
+
+\item Să citească cine sunt jucătorii, asocierea Player N - Agent X.
+
+\item Să citească flag-ul care indică dacă meciul va rula în vizualizator sau nu.
+
+\item Să inițializeze harta.
+
+\item Să citească win conditions și eventualele constrângeri aplicabile meciului.
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să inițializeze harta.}
+Ce înseamnă să inițializeze harta:
+\begin{enumerate}
+\item Să citească numele hărții.
+
+\item Să citească numele fișierului hărții.
+
+\item Să citească dimensiunea hărții.
+
+\item Să inițializeze configurația harta.
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să inițializeze configurația harta.}
+Să inițializeze configurația hărții înseamnă:
+\begin{enumerate}
+\item Să citească pozițiile:
+    \begin{enumerate}
+    \item nodurilor de resurse (nu se schimbă niciodată pe parcursul meciului).
+
+    \item zidurilor (nu se schimbă niciodată pe parcursul meciului).
+
+    \item clădirilor inițiale ale jucătorilor (o clădire poate fi distrusă de inamic).
+
+    \item unităților inițiale ale jucătorilor ( o unitate poate fi distrusă de inamic).
+    \end{enumerate}
+
+\item Să citească și să inițializeze cu valorile inițiale:
+    \begin{enumerate}
+    \item Toate nodurile de resurse.
+
+    \item Toate atributele clădirilor inițiale ale jucătorilor. (health, armor, etc.)
+
+    \item Toate atributele unităților inițiale ale jucătorilor(exceptând poziția, atribute cum ar fi health, armor, attack damage, attack speed, etc.)
+    \end{enumerate}
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să ruleze sesiunea.}
+Sesiunea poate fi rulată numai după ce a fost inițializată.
+
+Să rulez sesiunea înseamnă să gestionez experimentul sau experimentele, respectând flag-ul care îmi spune dacă să rulez experimentele în paralel sau secvențial.
+
+\subsubsection{Ce înseamnă să gestionez un experiment.}
+Să gestionez un experiment înseamnă să pornirea, rularea, oprirea un experiment, folosindu-mă de o singură pereche de MicroRTS-"Agents Module"
+Pot rula un experiment numai după ce el a fost inițializat.
+
+Rularea unui experiment presupune:
+\begin{enumerate}
+    \item Înainte de orice, inițializarea experimentului.
+
+    \item Crearea perechii de instațe MicroRTS-"Agent Module".
+
+    \item Pornirea experimentului.
+
+    \item Gestiunea fiecărui meci, în parte, conform setărilor experimentului.
+
+    \item Oprirea experimentului.
+
+    \item Distrugerea perechii de instanțe MicroRTS-"Agents Module".
+\end{enumerate}
+
+\subsection{Ce înseamnă să gestioneze un meci}
+Să gestioneze un meci înseamnă pornirea, rularea, oprirea meciului, având în vedere win conditions și eventualele constrângeri.
+
+Înainte de orice, meciul trebuie inițializat.
+
+Rularea meciului se va face folosind perechea unică de instațe MicroRTS-"Agents Modules" asociată experimentului.
+
+(presupun că inițializarea a fost deja făcută)
+Rularea meciului:
+\begin{enumerate}
+\item Să primească comenzile de la agenți, în timp real, folosind trafic de rețea, și să le transmită mai departe către joc.
+
+\item Să primească situația curentă a meciului(game state-ul), în timp real, folosind trafic de rețea, și să o transmită mai departe către agenți.
+
+\item Să gestioneze, în timp real, folosind trafic de rețea, win conditions și constrângerile.
+
+\item Să colecteze datele statistice, din timpul rulării meciului, raportate la comenzile date de agenți și gamestate.
+
+\item Imediat după terminarea meciului, să colecteze date statistice legate de rezultatele finale.
+
+\item Atunci când win conditions s-au validat cumulativ(dacă sunt mai multe), să oprească meciul.
+
+\item După oprirea meciului, să colecteze datele statistice legate de rezultate(cine a câștigat, unități pierdute, resurse consumate, etc.).
+\end{enumerate}
+
+\subsubsection{Ce înseamnă să gestioneze, în timp real, win conditions și constrângerile.}
+Win conditions și constrângerile se cunosc de dinaintea începerii meciului, dar când se aplică(se activează).
+
+Practic, în timpul meciului, în funcție de game state și comenzile date de agenți, voi monitoriza, în timp real, dacă se poate aplica(activa) win conditions / constrângeri.
+
+Dacă se pot aplica(s-au îndeplinit condițiile) atunci le aplic.
+
+Atunci când s-au îndeplinit condițiile pentru win condițions, opresc meciul și anunț câștigătorul.
+
+În funcție de tipul de constrângere, o aplic fie când s-a îndeplinit condiția, fie la început, fie la sfârșit, depinde puternic de ce constrângere/constrângeri este vorba.
+
+IDEEA ESTE CÂND SA ÎNDEPLINIT CONDIȚIA PENTRU CEVA, O APLIC IMEDIAT.
+
+\subsection{Ce înseamnă să colecteze date statistice din timpul rulării meciului cât și după terminarea meciului}
+Plec de la ideea că trebuie să prezint rezultate în teză + trebuie să știu ce trebuie să modific la agenți a.î. să îi îmbunătățesc.
+
+Astfel, în timpul meciului, în funcție de gamestate, comenzi date, constrângeri, win conditions, colectez diverse date statistice.
+
+NOTA: DE STABILIT EXACT CE DATE STATISTICE COLECTEZ ÎN TIMPUL MECIULUI.
+
+Pe lângă astea, vreau să colectez și date statistice legate de rezultatele finale precum cine a câștigat, cine a pierdut, câte unități au fost distruse, etc.
+
+NOTA: DE STABILIT EXACT CARE SUNT DATELE STATISTICE DE DUPA TERMINAREA MECIULUI(REZULTATE) DE COLECTAT.
+
+\subsection{Ce înseamnă să agrege datele statistice colectate.}
+După ce am colectat date statistice din timpul meciurilor, trebuie să le pun împreună, laolaltă, să le agreg.
+
+Practic aici pun cap la cap tot ce am colectat din timpul experimentelor, eventual sub forma de grafice, de tabele, etc.
+
+NOTA: SI AICI TREBUIE SA FIXEZI CARE SUNT DATELE ALEA STATISTICE.
+
+\subsection{Ce înseamnă să gestioneze propriile log-uri de funcționare}
+Fiecare miscare pe care o face Managerul trebuie înregistrată într-un log, cu data, ora, min, secunda.
+
+DECI Îi înregistrez fiecare pas cu scopul de a urmări ce a facut ca să știu ce trebuie corectat atunci când nu funcționează.
 
 \subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
-Bla bla bla
-
-\subsection{Ce înseamnă să inițializeze un experimentul}
-Bla bla bla
-
-\subsection{Ce înseamnă să inițializeze un meci}
-bla bla bla
-
-\subsection{Ce înseamnă să țină evidența la win conditions și constrângeri pentru un meci}
-bla bla bla
-
-\subsection{Ce înseamnă să colecteze date experimentale și să le agrege}
-Bla bla bla
-
-\subsection{Ce înseamnă să tină log-uri cu propria activitate}
-bla bla bla
-
+bla bla
 ============================================================================== DE AICI INCOLO E VARIANTA VECHE, NEORGANIZATA
 \begin{enumerate}
-    \item \textbf{ \color{red}{Să ofere un server intern la care se vor conecta Modulul MicroRTS și Modului Agenți cu ajutorul căruia for face schimb de informații.} }
     \item \textbf{ \color{red}{Comandă și control asupra Modulului MicroRTS și Modulului Agenți:} }
         \begin{enumerate}
             \item Pornește și oprește automat toate instanțele de MicroRTS, toate instanțele de "Modul Agenți", toate instanțele de jucători virtuali(Agenți).
