@@ -407,6 +407,8 @@ Ca modul, la nivel general, are următoarele mari roluri:
 \begin{enumerate}
     \item Să gestioneze un server la acesta se vor conecta toate instanțele celorlalte două module.
 
+    \item Să gestioneze AI-urile cu care vine jocul.
+
     \item Să gestioneze perechile de instanțe unice (MicroRTS-"Modul Agenți").
 
     \item Să comande și să controleze toate perechile unice (MicroRTS-"Modul Agenți).
@@ -424,6 +426,8 @@ Ca modul, la nivel general, are următoarele mari roluri:
     \item Să gestioneze un server intern la care se vor conecta perechile de instanțe unice MicroRTS-"Agents Module".
 
     \item Să gestioneze perechile de instanțe unice MicroRTS-"Agents Module".
+
+    \item Să gestioneze AI-urile default care vin o dată cu jocul
 
     \item Să gestioneze sesiunea curentă.
 
@@ -642,7 +646,21 @@ DECI Îi înregistrez fiecare pas cu scopul de a urmări ce a facut ca să știu
 
 \subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
 bla bla
-============================================================================== DE AICI INCOLO E VARIANTA VECHE, NEORGANIZATA
+
+\subsection{Ce înseamnă să gestioneze AI-urile default care vin o dată cu jocul.}
+Jocul vine la pachet cu AI-urile lui default. Pe lângă agenții pe care îi dezvolt ar fi util să foloses și acești boți default.
+
+Ca să îi pot folosi, îmi trebuie suport pentru așa ceva.
+
+Când unul dintre playeri este AI default din joc, comenzile și gamestate-ul nu mai merg către "Agents Module", ci către acesti boți ai jocului.
+
+Managerul va instația o mașina virtuală java, un JVM (știu sigur că există un anume pachet pentru asta, vezi microrts-gyn) care va AI-uk default.
+
+Probabil, ca și la "Agents Module", trebuie să ai un fel de agent manager, un "bot manager" care să instanțieze JVM-ul și să selecteze care AI vreau să-l folosesc, in funcție de setări.
+
+La partea cu perechile unice de instanțe, in loc de "Agents Module", voi avea "Bot Module" care va conține AI-ul default + orice am nevoie ca el să ruleze. Probabil "Bot managerul" o să fie similar cu "Agent Managerul" din "Agents Module" pt. că fac același lucru.
+
+ ============================================================================== DE AICI INCOLO E VARIANTA VECHE, NEORGANIZATA
 \begin{enumerate}
     \item \textbf{ \color{red}{Comandă și control asupra Modulului MicroRTS și Modulului Agenți:} }
         \begin{enumerate}
