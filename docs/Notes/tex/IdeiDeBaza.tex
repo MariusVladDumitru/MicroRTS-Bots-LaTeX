@@ -602,6 +602,8 @@ Să rulez un meci înseamnă:
     \item \textbf{Să gestioneze, în timp real, folosind trafic de rețea, win conditions și constrângerile.}
 
     \item \textbf{Să gestioneze, în timp real, colectarea datelor experimentale din timpul rulării meciului.}
+
+    \item \textbf{Trimite, în timp real, comenzi de control, către agenți și către joc. Agenții și jocul sunt obligați să le respecte.}
 \end{enumerate}
 
 \subsubsection{\underline{Ce înseamnă să gestioneze, în timp real, win conditions și constrângerile.} }
@@ -643,44 +645,69 @@ Pentru condițiile de tip "Win Conditions":
 
 \textbf{\color{red}{Validarea oricărei condiției depinde puternic de: natura sa, comenzile agenților, gamestate.} }
 
-\subsection{Ce înseamnă să colecteze date statistice. [din timpul rulării meciului cât și după terminarea meciului]}
+\subsection{Ce înseamnă să colecteze date statistice.}
 Trebuie să obțin rezultate pe care le folosesc ca să îmbunătățesc agenții și să le prezint în teză.
 
 Datele statistice le colectez la nivel de:
 \begin{enumerate}
-    \item Meci.
-    \item Experiment.
-    \item Sesiune.
+    \item Sesiune
+    \item Experiment
+    \item Meci
 \end{enumerate}
 
-=================================================================================================
+NU IMI ESTE DEOCAMDATĂ, FOARTE FOARTE CLAR, CARE SUNT EXACT DATELE STATISTICE PE CARE VREAU SA LE COLECCTEZ, LAS AICI CÂTEVA IDEI.
+
+Date statistice colectate la nivel de meci(idei):
 \begin{itemize}
-\item La începutul meciului.
-\item În timpul meciului.
-\item La sfârșitul meciului.
+    \item Win Conditions.
+
+    \item Constrângeri.
+
+    \item Durata totală a meciului.
+
+    \item Date statistice colectate din gamestate ????? - vezi mai întâi, exact, cum se definește gamestate-ul, apoi revino.
+
+    \item Date statistice colectate din comenzile agenților ????? - vezi, mai întâi, cum se definesc comenzile agenților apoi revino.
+
+    \item Identitatea jucătorilor(Asocierea Jucător - AI).
+
+    \item Câștigătorul meciului.
+
+    \item Pierzătorul meciului.
+
+    \item Numărul de clădiri create de fiecare jucător în parte, numărul total de clădiri create pe tot meciul.
+
+    \item Numărul de unități create de fiecare jucător în parte, numărul total de unități create pe tot meciul.
+
+    \item Numărul de clădiri distruse de fiecare jucător în parte, numărul total de clădiri distruse.
+
+    \item Numărul de unități distruse de fiecare jucător în parte, numărul total de unități distruse.
+
+    \item Numărul de resurse adunate de fiecare jucător în parte, numărul total de resurse adunate.
 \end{itemize}
+MAI VINO CU IDEI.
 
-Plec de la ideea că trebuie să prezint rezultate în teză + trebuie să știu ce trebuie să modific la agenți a.î. să îi îmbunătățesc.
+Date statistice colectate la nivel de experiment: ????
 
-Astfel, în timpul meciului, în funcție de gamestate, comenzi date, constrângeri, win conditions, colectez diverse date statistice.
+Date statistice colectate la nivel de sesiune: ??????
 
-NOTA: DE STABILIT EXACT CE DATE STATISTICE COLECTEZ ÎN TIMPUL MECIULUI.
-
-Pe lângă astea, vreau să colectez și date statistice legate de rezultatele finale precum cine a câștigat, cine a pierdut, câte unități au fost distruse, etc.
-
-NOTA: DE STABILIT EXACT CARE SUNT DATELE STATISTICE DE DUPA TERMINAREA MECIULUI(REZULTATE) DE COLECTAT.
+DE REVENIT LA ACEASTĂ SECȚIUNE ȘI STABILIT EXACT DATELE STATISTICE COLECTATE.
 
 \subsection{Ce înseamnă să agrege datele statistice colectate.}
-După ce am colectat date statistice din timpul meciurilor, trebuie să le pun împreună, laolaltă, să le agreg.
+Ideea de bază este ca, după etapa de colectare a datelor statistice, ele să fie puse cap la cap, să fie agregate.
 
-Practic aici pun cap la cap tot ce am colectat din timpul experimentelor, eventual sub forma de grafice, de tabele, etc.
+Scopul final este să prezint datele adunate sub formă de tabele, grafice, etc. ca, pe baza lor, să pot forumula concluzii și îmbunătății agenții.
 
-NOTA: SI AICI TREBUIE SA FIXEZI CARE SUNT DATELE ALEA STATISTICE.
+DE REVENIT LA ACEASTĂ SECȚIUNE DUPĂ CE AM STABILIT CARE SUNT EXACT DATELE PE CARE LE COLECTEZ.
+
+AICI TREBUIE SĂ SPUN EXACT CUM FAC AGREGAREA.
 
 \subsection{Ce înseamnă să gestioneze propriile log-uri de funcționare}
-Fiecare miscare pe care o face Managerul trebuie înregistrată într-un log, cu data, ora, min, secunda.
+Fiecare operație pe care o face modulul Manager se întregistrează într-un fișier alături de dată, oră, min, sec.
 
-DECI Îi înregistrez fiecare pas cu scopul de a urmări ce a facut ca să știu ce trebuie corectat atunci când nu funcționează.
+Fac acestă înregistrare cu scop de debugging.
+
+DE REVENIT AICI ȘI STABILIT FOARTE PRECIS CE ANUME TREBUIE LOGAT.
 
 \subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
 bla bla
@@ -757,117 +784,7 @@ La partea cu perechile unice de instanțe, in loc de "Agents Module", voi avea "
                     \item Dacă nu pot crea un membru al perechii, din varii motive, NU VOI INCERCA SĂ IL CREEZ ȘI PE CELĂLALT, dau eroare că nu am putut crea perechea.
                     \end{itemize}
             \end{itemize}
-
-            \item Pornește și oprește unu singur experiment sau mai multe, în paralel.
-
-            \item Pornește și oprește meci.
-
             \item Instanțiază perechea MicroRTS-"Modul Agenți"
-
-            \item \color{red}{Primește comezile de la agenți și le transmite mai departe către joc, în timp real}
-
-            \item \color{red}{Primește situația curentă a meciului și o transmite mai departe, către agenți, în timp real.}
-
-            \item \color{red}{Ține evidența evoluției comenzilor date de agenți și a evoluției gamestate-ului cu scopul colectării și agregării de date}
-
-            \item \color{red} Ține evidența win conditions și le aplică atunci când se îndeplinesc.
-
-            \item Oprește meciul și anunță câștigătorul atunci când s-au îndeplinit win conditions
-
-            \item Ține evidența constrângerilor și le aplică când s-au îndeplinit.
-%            \item Ce se întâmplă când se rulează un experiment(nivel general):
-%                \begin{enumerate}
-%                    \item Citește configurația experimentului: nr. de meciuri, configurațiile pentru fiecare meci în parte.
-%
-%                    \item Ia fiecare meci la rând Îi citește configurața și îl execută.
-%
-%                    \item Ce se întâmplă când se rulează un meci:
-%                        \begin{enumerate}
-%                            \item Managerul citește configurația meciului curent.
-%                            \item Instanțiază perechea MicroRTS-"Modul Agenți"
-%                            \item Inițializează meciul prin trimiterea datelor necesare către MicroRTS și Agenți.
-%                            \item Dacă MicroRTS și Agenții nu au nimic impotrivă, începe meciul.
-%                            \item Primește gamestate-ul de la Joc și tine evidența lui.
-%                            \item Primește
-%                        \end{enumerate}
-%                \end{enumerate}
-%            \item Pornește, supraveghează, oprește experimentele:
-%                \begin{enumerate}
-%                    \item Creează perechea MicroRTS-"Modul Agenți"
-%
-%                    \item Transmite datele legate de configurația meciului către joc și Agenți.
-%
-%                    \item Jocul și agenții nu tin evidența constrângerilor.
-%
-%                    \item Pornește și oprește meciurile. (Când pornește meciul când îl oprește ???)
-%
-%                    \item \color{red}{Primește comenzile de la agenți și le transmite mai departe către joc), în timp real, de fiecare dată când agenții trimit comenzi noi.
-%
-%                    \item \color{red}{Primește situația meciului de la joc(gamestate-ul) și o transmite mai departe către joc, de fiecare dată când se modifică.
-%
-%                    \item \color{red}{În funcție de situația meciului, ține evidența, impune constrângerile cumulativ atunci când s-au împlinit.
-%                \end{enumerate}
-%
         \end{enumerate}
-
-    \item \textbf{ \color{red}{Colectare și agregare de date.} }
-       \begin{enumerate}
-            \item Din gamestate și din comezile agenților extrage date statistice pe care apoi le agregă
-        \end{enumerate}
-
-    \item Își tine evidența asupra activități sale în log-uri proprii.
 \end{enumerate}
-
-
-Încerc să fiu mai sintetic aici, cu funcțiile modulului Manager:
-\begin{enumerate}
-\item Gestionează un server intern care face legătura dintre modulul MicroRTS și Modulul Agenți.
-
-\item Gestionează perechile de instanțe (MicroRTS-"Modul Agenți").
-
-\item Gestionează experimentele:
-    \begin{enumerate}
-        \item Citește informația care Îi spune dacă să ruleze mai multe experimente deodată(batch de experimente) sau doar un singur experiment. - de aici pleacă
-
-        \item Citește informația care Îi spune CARE experiment sau CARE experimente să le ruleze.
-
-        \item Citește configurația experimentului sau a experimentelor. (DECI MAI INTAI CITESTE LUCRURI SI DUPA TRECE LA TREABA).
-
-        \item Inițializează experimentul curent.
-
-        \item Citește numărul de meciuri și configurația,în parte, a fiecărui meci din cadrul experimentului curent.
-
-        \item Pornește și oprește o singură pereche de (MicroRTS-"Modul Agenți") care va rula numai experimentul curent.
-
-        \item Ia fiecare meci în parte, din experiment, în ordinea în care au fost definite și le execută.
-    \end{enumerate}j
-\item Gestionează meciurile:
-    \begin{enumerate}
-    \item Dacă sunt mai multe meciuri(mai mult de unu) în experimentul curent, le ia la rând, în ordinea în care au fost definite.
-
-    \item Citește configurația meciului curent( nu cumva a citit-o deja) ????
-
-    \item Inițializează meciul curent.
-
-    \item Pornește și oprește meciul curent.
-
-    \item Primește, în timp real, starea meciului(game state-ul) și o transmite mai departe către agenți.
-
-    \item Primește, în timp real, comenzile de la agenți și le transmite mai departe către joc.
-
-    \item Trimite comenzi de control către joc și către agenți, ei sunt obligați să le respecte.
-
-    \item Ține evidența win condițion și oprește jocul atunci când s-au îndeplinit toate cumulativ.
-
-    \item Ține evidența constrângerilor și le aplică atunci când s-au îndeplinit cumulativ.
-    \end{enumerate}
-\item Ține log-uri pentru tot ce face.
-
-\item Colectează date statistice din experimente, meciuri, gamestate-uri, comenzi date de agenți.
-
-\item Agregă datele statistice colectate.
-
-\item Pune datele statistice colectate pe niste grafice frumoase ca să vedem ce sa intamplat
-\end{enumerate}
-=======================================================================================================================================================================================
 \end{document}
