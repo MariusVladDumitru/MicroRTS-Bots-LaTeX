@@ -583,7 +583,7 @@ Să gestioneze un meci înseamnă:
 
     \item \underline {Să ruleze meciul.}
 
-    \item \underline {După terminarea meciului, să gestioneze colectarea rezultatelor finale pentru toate meciurile din experiment.}
+    \item \textbf {După terminarea meciului, să gestioneze colectarea rezultatelor finale pentru toate meciurile din experiment.}
 \end{enumerate}
 
 \subsection{\underline{Ce înseamnă să rulez un meci.} }
@@ -648,8 +648,9 @@ Pentru condițiile de tip "Win Conditions":
 \subsection{Ce înseamnă să colecteze date statistice.}
 Trebuie să obțin rezultate pe care le folosesc ca să îmbunătățesc agenții și să le prezint în teză.
 
-Datele statistice le colectez la nivel de:
+Datele statistice le colectez la nivel de(idei):
 \begin{enumerate}
+    \item Toate sesiunile
     \item Sesiune
     \item Experiment
     \item Meci
@@ -709,8 +710,6 @@ Fac acestă înregistrare cu scop de debugging.
 
 DE REVENIT AICI ȘI STABILIT FOARTE PRECIS CE ANUME TREBUIE LOGAT.
 
-\subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
-bla bla
 
 \subsection{Ce înseamnă să gestioneze AI-urile default care vin o dată cu jocul.}
 Jocul vine la pachet cu AI-urile lui default. Pe lângă agenții pe care îi dezvolt ar fi util să foloses și acești boți default.
@@ -719,72 +718,113 @@ Ca să îi pot folosi, îmi trebuie suport pentru așa ceva.
 
 Când unul dintre playeri este AI default din joc, comenzile și gamestate-ul nu mai merg către "Agents Module", ci către acesti boți ai jocului.
 
-Managerul va instația o mașina virtuală java, un JVM (știu sigur că există un anume pachet pentru asta, vezi microrts-gyn) care va AI-uk default.
+Managerul va instanția o mașina virtuală java, un JVM (știu sigur că există un anume pachet pentru asta, vezi microrts-gyn) care va AI-uk default.
 
-Probabil, ca și la "Agents Module", trebuie să ai un fel de agent manager, un "bot manager" care să instanțieze JVM-ul și să selecteze care AI vreau să-l folosesc, in funcție de setări.
+Probabil, ca și la "Agents Module", trebuie să ai un fel de agent manager, un "bot manager" care să instanțieze JVM-ul și să gestioneze care AI vreau să-l folosesc, in funcție de setări.
 
 La partea cu perechile unice de instanțe, in loc de "Agents Module", voi avea "Bot Module" care va conține AI-ul default + orice am nevoie ca el să ruleze. Probabil "Bot managerul" o să fie similar cu "Agent Managerul" din "Agents Module" pt. că fac același lucru.
 
- ============================================================================== DE AICI INCOLO E VARIANTA VECHE, NEORGANIZATA==================================================================================================
-\begin{enumerate}
-    \item \textbf{ \color{red}{Comandă și control asupra Modulului MicroRTS și Modulului Agenți:} }
+\subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
+\subsubsection{Ce este o pereche unică de instanțe unice MicroRTS-"Modul Agenți"/"Modul Bots"}
+Ca să pot rula un singur meci, am nevoie de o singura instanță de joc și o singură instață "Agents Module" sau "Bot Module" din manager(daca vorbim de AI din joc).
+
+\textbf{Deci, ca să pot rula un singur meci, am nevoie de o pereche formată dintr-o singură instanță de modul MicroRTS și o singură instanță de "Agents Module" SAU o singură instanță de "Bot Module".}
+
+"Bot Module" = componenta din Manger care se ocupă cu gestiunea default AI-urilor cu care vine jocul.\\
+
+Am fixat următorul lucru:
+\begin{itemize}
+    \item Un singur meci rulează pe o singură pereche unică de instanțe unice MicroRTS-"Agents Module"/"Bots Module".
+
+    \item Un singur experiment folosește o singură pereche unică de instanțe unice MicroRTS-"Agents Module"/"Bots Module".
+
+    \item Pentru o sesiune unde fiecare experiment rulează in paralel, fiecare experiment rulează pe propria sa pereche unică de instanțe unice "MicroRTS"/"Agents-Module"/"Bots Module".
+
+\item Pentru un experiment cu mai multe meciuri, fiecare meci rulează secvențial, rând pe rând, pe aceeași pereche unică de instanțe unice "MicroRTS"/"Agents-Module"/"Bots Module". Deci experimentul folosește o singură pereche pentru toate meciurile, \textbf{NU} creează perechi pentru fiecare meci în parte.
+\end{itemize}
+
+Prin urmare, rețin ideea că paralelizez doar la nivel de sesiune adică rulez fiecare experiment, dintr-o sesiune, pe câte o singură pereche de instanțe unice "MicroRTS-"Agents Module"/Bots Module.
+
+\subsubsection{Crearea și distrugerea de perechi unice de instanțe unice MicroRTS-"Agents-Module"/"Bots Module"}
+Managerul gestionează crearea și distrugerea perechii de instanțe unice MicroRTS-"Agents Module"/Bots Module.
+
+Prin urmare, tot managerul se ocupă cu gestiunea creeării și distrugerii a instanțelor de MicroRTS și a instanțelor de "Agents Module"/"Bots Module." din perechi.
+
+MicroRTS și Modulul Manager( deci și Modulul "Bots Module") rulează pe un server, modulul "Agents Module" rulează pe alt server(Google Colab/server propriu).\\
+
+\underline{Problemă}: cum poate managerul să gestioneze createa/distrugerea de instanțe a modulului "Agents Module", daca el este pe altă mașină ???\\
+
+\underline{O posibilă solutie}: "Învălesc" modulul Agents-Module într-un WRAPPER.\\
+
+\underline{Cum Rulează}: pe serverul separat, unde găzduiește și rulează Agents-Module, mai întâi pornește Wrapperul.\\
+
+\underline{WRAPPER-ul} pornește inițial, fie manual, fie automat la boot(pornirea serverului), se conectează la Manager, apoi, Managerul, PRIN WRAPPER, controlează creare și distrugerea de instanțe a modulului Agents Module.\\
+
+\underline{WRAPPER-ul}:
+\begin{itemize}
+    \item Va fi mereu unic (instanță unică).
+
+    \item Prin WRAPPER, Managerul poate să creeze și să distrugă instanțe ale "Agents-Module".
+
+    \item Pornire WRAPPER:
         \begin{enumerate}
-            \item Pornește și oprește automat toate instanțele de MicroRTS, toate instanțele de "Modul Agenți", toate instanțele de jucători virtuali(Agenți).
+            \item Dacă Agents-Module rulează pe Google Colab, mă folosesc de google-colab-cli + scripturi bash ca să pornesc automat wrapper-ul
 
-            \item Creează și gestionează perechile unice de (instanță MicroRTS - instanță "Modul Agenți") - o pereche unică rulează un singur experiment.
+            \item Dacă Agent-Module rulează pe server propriu, atunci:
+                \begin{itemize}
+                    \item Fie pornesc manual WRAPPER-ul.
 
-            OBSERVAȚII:
-            \begin{itemize}
-                \item Vreau să am intervenție manuală cât mai puțină, totul trebuie să se desfășoare automat cât mai mult posibil.
-
-                \item Merg pe următoarea premisă: MicroRTS + Manager rulează ambii pe același server, iar Modului Agenți rulează pe un server separat(Google Colab/Server Propriu).
-
-                \item Deși aș putea să fac un setup în care toate 3 modulele rulează pe un server separat, prefer să NU OPTEZ pentru varianta aceasta. Folosesc premisa prezentată anterior.
-
-                \item Pentru că, Modulul Agenți rulează pe o mașină separată, în principiu ar trebui pornit manual, o singură dată instanța inițială, apoi Managerul se ocupă cu gestiunea Agenților care vor reprezenta jucătorii virtuali.
-
-                \item Modulul Agenți va fi încapsulat într-un WRAPPER:
-                    \begin{itemize}
-                        \item Indiferent unde rulez Modulul Agenți(Colab/Server Propriu), mai întâi se va porni WRAPPERUL, care va avea O SINGURĂ INSTANȚĂ UNICĂ.
-
-                        \item WRAPPER-ul se va conecta la Manager.
-
-                        \item Managerul, prin WRAPPER, va putea instanția și distruge oricâte instanțe de "Modul Agenți" dorește.
-
-                        \item Deci, WRAPPERUL va fi pornit inițial, se conectează la Manager, apoi Managerul gestionează instanțierea/distrugerea obiectelor de tip "Modul Agenți".
-
-                        \item Deci, prin WRAPPER, SE CONTROLEAZĂ CREAREA DE NOI INSTANȚE "Modul Agenți" ȘI DISTRUGEREA CELOR EXISTENTE. O data ce o instanță de "Modul Agenți" a fost creată sau distrusă, WRAPPER-ul și-a terminat treaba, el nu mai face nimic.
-
-                        \item Dacă rulez pe Google Colab, folosesc o combinație de scripturi și google-colab-cli ca să execut automat o SINGURĂ INSTANȚĂ INIȚIALĂ de WRAPPER într-o SINGURA MAȘINĂ VIRTUALĂ de Google Colab, să nu fie nevoie să lansez o grămadă de mașini virtuale.
-
-                        \item Dacă rulez pe server propriu atunci:
-                            \begin{itemize}
-                                \item Fie execut manual INSTANȚA UNICĂ de WRAPPER.
-
-                                \item Fie folosesc o combinație de script-uri și systemd ca să execut automat INSTANȚA UNICĂ de WRAPPER.
-                            \end{itemize}
-
-                        \item Instanța unică de WRAPPER va rula în permanență sau până când crapă, este oprită forțat, serverul este repornit sau oprit.
-                    \end{itemize}
-
-                \item Din moment ce instanțele de MicroRTS și instanțele de "Modul Agenți" sunt împerecheate, gestiunea de instanță se va face la nivel de pereche, adică:
-                    \begin{itemize}
-                    \item Când creez o pereche nouă, voi crea o nouă instanță de MicroRTS și o nouă instanță de "Modul Agenți" pe care le voi pune împreună, le voi împerechea.
-
-                    \item Când distrug o pereche, voi distruge atât instanța de MicroRTS cât și instanța de "Modul Agenți" asociată/legată în pereche.
-
-                    \item DECI, ca idee de bază, când o creez pe una, o creez și pe cealaltă; la fel, când o distrug pe una, o distrug și pe cealaltă.
-
-                    \item ATENȚIE: dacă, vre-o instanță de MicrRTS/ instanță de "Modul Agenți" din pereche, se "pierde"/"dispare brusc", din varii motive(sa pierdut conexiunea la server, sa luat lumina, a fost oprită forțat, etc.), atunci Managerul consideră că un membru al perechii sa distrus din cauze externe(adica nu la distrus el) va invalida perechea și astfel va distruge forțat și celalalt membru al perechii astfel distrugând perechea(niciun membru component nu mai există).
-
-                    \item ATENȚIE: Dacă una/mai multe/toate instanțele de "Modul Agenți" si-au pierdut conexiunea cu perechea lor(instanța de MicroRTS pereche), atunci WRAPPER-ul este cel care distruge instanțele de "Modul Agenti" care au rămas fără pereche și dă eroare.
-
-                    \item ATENȚIE: Analog, daca una/mai multe/toate instanțele de "MicroRTS" si-au pierdut conexiunea cu perechea lor(instanța de Modul Agenti pereche) atunci Managerul este cel care distruge instațele de "MicroRTS" rămase fără pereche și dă eroare. Deci dacă legătura dintre Manager și WRAPPER e tăiată brusc atunci punem spune că Managerul distruge toate instanțele de MicroRTS și dă eroare. TINE MINTE CĂ LEGĂTURA MicroRTS-"Modul Agenti" trece întotdeauna prin Manager.
-
-                    \item Dacă nu pot crea un membru al perechii, din varii motive, NU VOI INCERCA SĂ IL CREEZ ȘI PE CELĂLALT, dau eroare că nu am putut crea perechea.
-                    \end{itemize}
-            \end{itemize}
-            \item Instanțiază perechea MicroRTS-"Modul Agenți"
+                    \item Fie pornesc WRAPPER-ul automat la boot folosind scripturi bash + systemd.
+                \end{itemize}
         \end{enumerate}
-\end{enumerate}
+
+    \item Dacă vreau să instanțiez mai multe instanțe de "Agents-Module", în Google Colab, atunci folosesc O SINGURĂ INSTANȚĂ de Google Colab pentru TOATE INSTANȚELE de "Agents-Module" (nu fac o instanță de colab care să ruleze o instanță de Agents-Module).
+
+    \item Va rula în permanență (exceptând situațiile când crapă, este oprit forțat, serverul este oprit, serverul este repornit, etc.).
+\end{itemize}
+
+\subsubsection{Managementul perechilor unice de instanțe unice "Agents-Module"/"Bots Module"}
+Gestiunea perechilor unice de instanțe unice "Agents-Module"/"Bots-Module" este făcută la nivel de pereche:
+\begin{itemize}
+    \item Ca să creez o pereche nouă, voi crea o singură instanță de MicroRTS și o singură instanță de Agents-Module/Bot-Module pe care le voi asocia împreună(împerechea).
+
+    \item Ca să distrug perechea, voi distruge ambii membrii adică voi distruge atât instanța de MicroRTS cât și instanța de Agents-Module/Bots-Module.
+
+    \item Dacă am instanțiat o componentă a perechii, obligatoriu trebuie să o instanțiez și pe cealaltă.
+
+    \item Dacă, din varii motive, nu pot instanția ambele componente ale perechii, dar am instanțiat doar unul, atunci nu voi crea perechea și voi distruge membrul deja instanțiat. Ideea este că nu rămâne nimic neîmperecheat.
+\end{itemize}
+
+Dacă, în timpul funcționării, unul din membru al perechii dispare brusc(ex: Agents Module se deconectează, crapă jocul, etc.):
+\begin{itemize}
+    \item Dacă dispare membrul de tip MicroRTS, Managerul este cel care distruge membrul de tip Agents-Module din pereche (nu sa pierdut conexiunea cu Managerul).
+
+    \item Dacă dispare membrul de tip Bot-Module, Managerul este cel care distruge membrul de tip Agents-Module (nu sa pierdut conexiunea cu Managerul).
+
+    \item Dacă dispare membrul de tip "Agents Module", Managerul este cel care distruge membrul de tip MicroRTS sau de tip Bot-Module (nu sa pierdut conexiunea cu Managerul).
+
+    \item Dacă s-a întrerupt conexiunea dintre Manager și WRAPPER:
+        \begin{enumerate}
+            \item Se va încerca o reconectare inițial, dar dacă nu se poate reconecta, vezi punctele următoare.
+
+            \item Se consideră automat că s-au pierdut TOȚI MEMBRII de tip MicroRTS DIN TOATE perechile curente.
+
+            \item Se consideră automat că s-au pierdut TOȚI MEMBRII de tip Agents-Module din toate perechile curente.
+
+            \item Managerul va distruge TOATE INSTANȚELE de MicroRTS curente.
+
+            \item Managerul va invalida toate perechile unice de instanțe curente.
+
+            \item WRAPPER-ul va distruge TOATE INSTANȚELE de Agents-Module.
+
+            \item Managerul și WRAPPER-ul vor încerca să se reconecteze, la infinit.
+        \end{enumerate}
+\end{itemize}
+
+\pagebreak
+
+\subsection{Modulul "Agents-Module"}
+bla bla bla.
+
+
 \end{document}
