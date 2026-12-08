@@ -400,6 +400,82 @@ Funcțiile jocului MicroRTS(descriere generală):
     \item Își tine evidența asupra activități sale în log-uri proprii.
 \end{enumerate}
 
+\section{Elementele care rulează pe server separat.}
+Elementele din această secțiune rulează pe alt server față de toate instanțele de MicroRTS și instanța unică de Manager.
+
+Dacă se folosește google colab, o singură mașină virtuală de Google Colab este suficientă pentru a rula absolut toate procesele create în această secțiune.
+
+A nu se crea mai multe mașini virtuale de google colab pentru procese separate - consumă credite.
+
+Elementele care rulează pe server separat sunt:
+\begin{enumerate}
+    \item WRAPPER-ul
+
+    \item "Agents Module"
+\end{enumerate}
+
+Agents Module:
+\begin{enumerate}
+    \item Agent Manager
+
+    \item Agenții inteligenți dezvoltați în proiect.
+\end{enumerate}
+
+\subsection{WRAPPER-ul}
+\begin{enumerate}
+    \item Instanțiază și distruge procese ale "Agents Module", la comanda Managerului.
+
+    \item Are un client intern care se conectează la Manager prin care primește comenzi legate de instanțierea unor noi procese de  "Agents Module" sau distrugerea celor existente.
+
+    \item Are întotdeauna o instanță unică.
+
+    \item Rulează în permanență (excepții fiind când când crapă, este oprit forțat, este oprit serverul, este repornit serverul).
+
+    \item Este pornit, fie manual, fie automat la boot, printr-o combinație de scripturi bash și module de systemd.
+
+    \item Să își tină propriile log-uri.
+\end{enumerate}
+
+\subsection{Agent Manager}
+Agent Manager are următoarele roluri:
+\begin{enumerate}
+    \item Să gestioneze un client intern care se va conecta la Manager. Prin acest client intern, Managerul controlează instațierea și distrugerea agenților.
+
+    \item Să instanțieze și să distrugă obiecte de tip Agent la comanda Managerului.
+
+    \item Managerul îi spune Agent Managerului și pe care agenți inteligenți să-i creeze noi și pe care agenți inteligenți să-i distrugă (dintre cei deja instanțiați).
+
+    \item Să primească gamestate-ul, în timp real, prin lanțul MicroRTS - Manager - Agent Manager(client) - Agent.
+
+    \item Să transmită comenzile agenților, în timp real, prin lanțul Agent - Agent Manager(client) - Manager - MicroRTS.
+
+    \item Cunoaște asocierea Player x - Agent y.
+
+    \item Să își tină propriile log-uri.
+\end{enumerate}
+
+\subsection{Agents}
+Reprezintă agenții inteligenți de RL/DRL dezvoltați în cadrul proiectului.\\
+
+Funcții:
+\begin{itemize}
+    \item Un agent inteligent controlează un singur jucător.
+
+    \item Agentul inteligent cunoaște toate Win Conditions și toate constrângerile meciului respectiv.
+
+    \item Agentul inteligent cunoaște situația în orice moment al jocului(gamestate-ul).
+
+    \item \textbf{\color{red}{Raportat la win condițions, constrângeri, gamestate, agentul inteligent este responsabil cu luarea deciziilor și emitere comenzilor către jucătorului său, pentru a "muta piesele pe hartă". } }
+
+    \item Agentul inteligent își va ține propriile log-uri.
+
+    \item Agentul inteligent este gestionat(instațiat și distrus) de către Agent Manager la comanda Manager-ului.
+
+    \item Agentul inteligent comunică cu exteriorul(transmite comenzi către jucător, primește gamestate) exclusiv prin clientul intern al Agent Manager.
+
+    \item Agentul inteligent respectă toate comenzile Manager-ului(dacă s-au activat constrângeri/win conditions, sa pornit/oprit jocul, orice directivă pe care o transmite managerul, etc.).
+\end{itemize}
+
 \section{Modulul Manager}
 Modului Manager reprezintă liantul, elementul de legătură dintre joc și Agenți.
 
@@ -408,9 +484,9 @@ Jocul și Agenții comunică numai cu ajutorul acestui modul, niciodată direct.
 % Aici este ceea ce vreau de la Manager.
 \textbf{\underline {Funcțiile Modulului Manager, la modul general: } }% cam asta e ceea ce vreau de la manager.
 \begin{enumerate}
-    \item Să gestioneze un server intern la care se vor conecta toate perechile de instanțe unice MicroRTS-"Agents Module".
+    \item Să gestioneze un server intern la care se vor conecta toate instanțele de MicroRTS și toate instanțele de jucători virtuali(agenți inteligenți sau boți AI default).
 
-    \item Să gestioneze perechile de instanțe unice MicroRTS-"Agents Module".
+    \item Să gestioneze Runtime-ul de experiment.
 
     \item Să gestioneze AI-urile default care vin o dată cu jocul.
 
@@ -438,19 +514,21 @@ Jocul și Agenții comunică numai cu ajutorul acestui modul, niciodată direct.
   \end{enumerate}
 
 \subsection{\underline{Ce înseamnă să gestioneze un server intern.} }
-Am plecat de la ideea de bază și anume Jocul și Agenții nu comunică direct, comunică doar prin modulul Manager.
+NOTA: Prin Agentă, mă refer exact la etitățile care reprezintă agenții de RL/DRL.
 
-Din acest motiv modulul Manager oferă un server intern folosit pentru legătura dintre joc și agenți.
+Am plecat de la ideea de bază și anume jocul și jucătorii virtuali(agenții inteligenți sau boți AI default) nu comunică direct, comunică doar prin modulul Manager.
+
+Din acest motiv modulul Manager oferă un server intern folosit pentru legătura dintre joc și jucătorii virtuali(agenții inteligenți sau boți AI default).
 
 Modulele MicroRTS și "Agents Module" au fiecare câte un client intern care se conectează la serverul intern al Managerului.
 
-Cu ajutorul acestei arhitecturi client-server, jocul și Agenții fac schimb de informații și datele experimentale sunt colectate.
+Cu ajutorul acestei arhitecturi client-server, jocul și jucătorii virtuali(agenții inteligenți sau boți AI default) fac schimb de informații și datele experimentale sunt colectate.
 
 Toată comunicația se face prin trafic de rețea, TCP(UDP/(TCP+UPB)/IP.
 
 Managerul are întotdeauna o instanță unică prin urmare serverul este întotdeauna unul singur.
 
-Jocul și "Agents Module" pot avea mai multe instanțe, prin urmare vor fi mai mulți clienți care se vor conecta la server.
+Jocul și jucătorii virtuali(agenții inteligenți sau boți AI default) pot avea mai multe instanțe, prin urmare vor fi mai mulți clienți care se vor conecta la același server.
 
 Managerul este responsabil cu pornirea și oprirea serverului intern.
 
@@ -591,7 +669,7 @@ Să rulez un meci înseamnă:
 \begin{enumerate}
     \item \underline{Înainte de toate, să inițializez meciul.}
 
-    \item \underline{Să existe perechea unică de instanțe MicroRTS-"Agents-Module".}
+    \item \underline{Să existe Runtime-ul experimentului.}
 
     \item \underline{Meciul va rula folosind această pereche unică de instanțe.}
 
@@ -712,87 +790,67 @@ DE REVENIT AICI ȘI STABILIT FOARTE PRECIS CE ANUME TREBUIE LOGAT.
 
 
 \subsection{Ce înseamnă să gestioneze AI-urile default care vin o dată cu jocul.}
-Jocul vine la pachet cu AI-urile lui default. Pe lângă agenții pe care îi dezvolt ar fi util să foloses și acești boți default.
+Jocul vine la pachet cu AI-urile lui default(boți). Pe lângă agenții pe care îi dezvolt ar fi util să foloses și acești boți default.
 
 Ca să îi pot folosi, îmi trebuie suport pentru așa ceva.
 
-Când unul dintre playeri este AI default din joc, comenzile și gamestate-ul nu mai merg către "Agents Module", ci către acesti boți ai jocului.
+Când unul dintre playeri este AI default din joc, comenzile și gamestate-ul către acești boți ai jocului, nu către elementele care rulează separat.
 
-Managerul va instanția o mașina virtuală java, un JVM (știu sigur că există un anume pachet pentru asta, vezi microrts-gyn) care va AI-uk default.
+Managerul va instanția o mașina virtuală java, un JVM (știu sigur că există un anume pachet pentru asta, vezi microrts-gym) care va permite controlul AI-ului default scris în java direct în Python.
 
-Probabil, ca și la "Agents Module", trebuie să ai un fel de agent manager, un "bot manager" care să instanțieze JVM-ul și să gestioneze care AI vreau să-l folosesc, in funcție de setări.
+Managerul va avea un modul intern numit "Bot Manager", analog "Agent Manager" din "Agents Module", care să creeze JVM-ul, să gestioneze(creare/distrugere de instanțe) care Bot  AI default din Java vreau să-l folosesc, in funcție de setări.
 
-La partea cu perechile unice de instanțe, in loc de "Agents Module", voi avea "Bot Module" care va conține AI-ul default + orice am nevoie ca el să ruleze. Probabil "Bot managerul" o să fie similar cu "Agent Managerul" din "Agents Module" pt. că fac același lucru.
+\subsection{Ce înseamnă să gestioneze Runtime-ul de experiment.}
+În primul rând, prin sintagma "jucător virtual" se înțelege fie agenții inteligenți de RL/DRL dezvoltați în proiect, fie boții AI default ai jocului, scriși în java.
 
-\subsection{Ce înseamnă să gestioneze perechile de instanțe unice MicroRTS-"Modul Agenți"}
-\subsubsection{Ce este o pereche unică de instanțe unice MicroRTS-"Modul Agenți"/"Modul Bots"}
-Ca să pot rula un singur meci, am nevoie de o singura instanță de joc și o singură instață "Agents Module" sau "Bot Module" din manager(daca vorbim de AI din joc).
+Ca să pot rula un meci, am nevoie de instanța unică de Manager(comandă și control), instanța unică de modul MicroRTS și instanțele de jucători virtuali(agenții RL/DRL sau boții default).
 
-\textbf{Deci, ca să pot rula un singur meci, am nevoie de o pereche formată dintr-o singură instanță de modul MicroRTS și o singură instanță de "Agents Module" SAU o singură instanță de "Bot Module".}
+Perechea formată din instanța unică de MicroRTS și o instanță de "Agents Module" (care gestionează toate instanțele de jucători virtuali (egale cu numărul de jucători ai meciului)) se numește \underline{Runtime (de experiment)}.
 
-"Bot Module" = componenta din Manger care se ocupă cu gestiunea default AI-urilor cu care vine jocul.\\
+Runtime-ul de experiment se creează și se folosește pentru un singur experiment, el este legat("bound") de experimentul pentru care a fost creat.
 
-Am fixat următorul lucru:
+Managerul creează și distruge Runtime-ul pentru toate experimentele.
+
+Runtime-ul de experiment:
 \begin{itemize}
-    \item Un singur meci rulează pe o singură pereche unică de instanțe unice MicroRTS-"Agents Module"/"Bots Module".
+    \item Fiecare experiment în parte își creează propriul său Runtime.
 
-    \item Un singur experiment folosește o singură pereche unică de instanțe unice MicroRTS-"Agents Module"/"Bots Module".
+    \item Un Runtime nu poate fi share-uit între experimente, este folosit numai de experimentul pentru care a fost creat.
 
-    \item Pentru o sesiune unde fiecare experiment rulează in paralel, fiecare experiment rulează pe propria sa pereche unică de instanțe unice "MicroRTS"/"Agents-Module"/"Bots Module".
+    \item Toate meciurile din cadrul unui experiment rulează pe Runtime-ul atribuit experimentului, secvențial, în ordinea în care au fost definite.
 
-\item Pentru un experiment cu mai multe meciuri, fiecare meci rulează secvențial, rând pe rând, pe aceeași pereche unică de instanțe unice "MicroRTS"/"Agents-Module"/"Bots Module". Deci experimentul folosește o singură pereche pentru toate meciurile, \textbf{NU} creează perechi pentru fiecare meci în parte.
+    \item Pentru o sesiune unde fiecare experiment rulează in paralel, fiecare experiment rulează pe propriul său Runtime unic. Deci voi avea un număr de Runtime-uri egal cu numărul de experimente.
 \end{itemize}
 
-Prin urmare, rețin ideea că paralelizez doar la nivel de sesiune adică rulez fiecare experiment, dintr-o sesiune, pe câte o singură pereche de instanțe unice "MicroRTS-"Agents Module"/Bots Module.
+Prin urmare, rețin ideea că paralelizez doar la nivel de sesiune adică rulez fiecare experiment, dintr-o sesiune, pe câte un singur Runtime.
 
-\subsubsection{Crearea și distrugerea de perechi unice de instanțe unice MicroRTS-"Agents-Module"/"Bots Module"}
-Managerul gestionează crearea și distrugerea perechii de instanțe unice MicroRTS-"Agents Module"/Bots Module.
+\subsubsection{Crearea și distrugerea de perechi unice de Runtime-uri de experiment.}
+Managerul gestionează crearea și distrugerea unui Runtime de experiment pentru un experiment.
 
-Prin urmare, tot managerul se ocupă cu gestiunea creeării și distrugerii a instanțelor de MicroRTS și a instanțelor de "Agents Module"/"Bots Module." din perechi.
+Astfel, Managerul gestionează crearea și distrugerea tuturor membrilor dintr-un Runtime de experiment.
 
 MicroRTS și Modulul Manager( deci și Modulul "Bots Module") rulează pe un server, modulul "Agents Module" rulează pe alt server(Google Colab/server propriu).\\
 
-\underline{Problemă}: cum poate managerul să gestioneze createa/distrugerea de instanțe a modulului "Agents Module", daca el este pe altă mașină ???\\
+\underline{Problemă}: cum poate Managerul să gestioneze crearea/distrugerea de instanțe a agenților din "Agents Module", dacă aceștia sunt pe o mașină separată. ??
 
-\underline{O posibilă solutie}: "Învălesc" modulul Agents-Module într-un WRAPPER.\\
+\underline{Solutie}:  Adăugăm un modul separat, între Manager și toate instanțele de "Agents Module" numit WRAPPER. Wrapper-ul se ocupă cu createa/distrugerea de procese de tip "Agents Module" la comanda Managerului.\\
 
-\underline{Cum Rulează}: pe serverul separat, unde găzduiește și rulează Agents-Module, mai întâi pornește Wrapperul.\\
+\underline{Cum Rulează}: Pe server separat, unde rulează toate instanțele de Agents Module.\\
 
-\underline{WRAPPER-ul} pornește inițial, fie manual, fie automat la boot(pornirea serverului), se conectează la Manager, apoi, Managerul, PRIN WRAPPER, controlează creare și distrugerea de instanțe a modulului Agents Module.\\
+\underline{WRAPPER-ul} pornește inițial, fie manual, fie automat la boot(pornirea serverului), se conectează la Manager, apoi, Managerul comandă instanțierea/distrugerea de noi procese tip "Agents Module".\\
 
-\underline{WRAPPER-ul}:
+Când se folosește Google Colab, o singură mașină virtuală de Colab este suficientă pentru a rula instanța unică de WRAPPER și toate instanțele de Agent Module.
+
+\subsubsection{Managementul Runtime-ului de experiment.}
+Gestiunea Runtime-ului de experiment este făcută la nivel de componentele sale:
 \begin{itemize}
-    \item Va fi mereu unic (instanță unică).
+    \item Ca să creez un nou Runtime de experiment, voi crea un singur proces de MicroRTS și o singură instanță/proces de Agents Module.
 
-    \item Prin WRAPPER, Managerul poate să creeze și să distrugă instanțe ale "Agents-Module".
+    \item Ca să distrug Runtime-ul de experiment, voi distruge toți membrii componenți, adică procesul de MicroRTS și toate instanțele/procesele de Agents Module.
 
-    \item Pornire WRAPPER:
-        \begin{enumerate}
-            \item Dacă Agents-Module rulează pe Google Colab, mă folosesc de google-colab-cli + scripturi bash ca să pornesc automat wrapper-ul
+    \item Dacă am creat o componentă a perechii, obligatoriu trebuie să o creez și pe cealaltă.
 
-            \item Dacă Agent-Module rulează pe server propriu, atunci:
-                \begin{itemize}
-                    \item Fie pornesc manual WRAPPER-ul.
-
-                    \item Fie pornesc WRAPPER-ul automat la boot folosind scripturi bash + systemd.
-                \end{itemize}
-        \end{enumerate}
-
-    \item Dacă vreau să instanțiez mai multe instanțe de "Agents-Module", în Google Colab, atunci folosesc O SINGURĂ INSTANȚĂ de Google Colab pentru TOATE INSTANȚELE de "Agents-Module" (nu fac o instanță de colab care să ruleze o instanță de Agents-Module).
-
-    \item Va rula în permanență (exceptând situațiile când crapă, este oprit forțat, serverul este oprit, serverul este repornit, etc.).
-\end{itemize}
-
-\subsubsection{Managementul perechilor unice de instanțe unice "Agents-Module"/"Bots Module"}
-Gestiunea perechilor unice de instanțe unice "Agents-Module"/"Bots-Module" este făcută la nivel de pereche:
-\begin{itemize}
-    \item Ca să creez o pereche nouă, voi crea o singură instanță de MicroRTS și o singură instanță de Agents-Module/Bot-Module pe care le voi asocia împreună(împerechea).
-
-    \item Ca să distrug perechea, voi distruge ambii membrii adică voi distruge atât instanța de MicroRTS cât și instanța de Agents-Module/Bots-Module.
-
-    \item Dacă am instanțiat o componentă a perechii, obligatoriu trebuie să o instanțiez și pe cealaltă.
-
-    \item Dacă, din varii motive, nu pot instanția ambele componente ale perechii, dar am instanțiat doar unul, atunci nu voi crea perechea și voi distruge membrul deja instanțiat. Ideea este că nu rămâne nimic neîmperecheat.
+    \item Dacă, din varii motive, nu pot crea ambele componente ale perechii, dar am creat-o doar pe una, atunci nu voi crea perechea și voi distruge membrul deja existent. Ideea este că nu rămâne nimic neîmperecheat.
 \end{itemize}
 
 Dacă, în timpul funcționării, unul din membru al perechii dispare brusc(ex: Agents Module se deconectează, crapă jocul, etc.):
@@ -820,11 +878,5 @@ Dacă, în timpul funcționării, unul din membru al perechii dispare brusc(ex: 
             \item Managerul și WRAPPER-ul vor încerca să se reconecteze, la infinit.
         \end{enumerate}
 \end{itemize}
-
-\pagebreak
-
-\subsection{Modulul "Agents-Module"}
-bla bla bla.
-
 
 \end{document}

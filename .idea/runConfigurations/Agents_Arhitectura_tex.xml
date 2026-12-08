@@ -1,5 +1,5 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Agents-Arhitectura" type="LATEX_RUN_CONFIGURATION" factoryName="LaTeX configuration factory" folderName="Agents">
+  <configuration default="false" name="Agents-Arhitectura.tex" type="LATEX_RUN_CONFIGURATION" factoryName="LaTeX configuration factory" folderName="Agents">
     <option name="beforeRunCode" />
     <option name="mainFilePath" value="$PROJECT_DIR$/docs/Notes/tex/Agents/Agents-Arhitectura.tex" />
     <steps>
