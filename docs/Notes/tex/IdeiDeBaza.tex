@@ -203,6 +203,7 @@ Meciul poate fi vizualizat, în timp real, prin Vizualizator sau poate să nu fi
         Regulile predefinite sunt de două tipuri:
         \begin{enumerate}
             \item Win Conditions - regulile(condițiile) care trebuiesc îndeplinite pentru a exista un câștigător.
+
             \item Constrângeri - regulile(condițiile) impuse asupra meciului.
         \end{enumerate}
 \end{enumerate}
@@ -312,29 +313,36 @@ Nu în ultimul rând, constrângerile for fi gestionate de către Manager.
 
 NOTĂ: FĂ SĂ MEARGĂ, în etapa inițială, constrângerile de tip win condition foarte simple, gen distrugerea tuturor clădirilor și unităților inamicului, etc., după aceea orientează-te către altele mai sofisticate. STABILEȘTE-ȚI o listă inițială de constrângeri + O ordine de implementare. Mergi de la simplu la complex.
 
-\section{Ce este un experiment}
-
-\section{Ce este o sesiune}
-
-
-
-\section{Ce este un experiment}
-
-Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de MicroRTS, jucate fie Agenți-Agenți, fie Agenți-AI default din joc, în diverse configurații.} }\\
+\section{Experimentul.}
+\textbf{\color{red}{Experiment = Unul sau mai multe meciuri de MicroRTS, grupate împreună, fiecare meci cu setările proprii.} }
 
 \underline{Parametrii de configurare ai unui experiment sunt}:
 \begin{enumerate}
-    \item \textbf{ Numele experimentului }. Acesta reprezintă si un ID care identifică unic experimentul, de tip string. Este obligatorie precizarea unui nume al experimentului, altfel sistemul dă eroare pentru că el identifică unic experientul.
+    \item \textbf{ Numele experimentului }. Acesta identifică unic experimentul, de tip string. Este obligatorie precizarea unui nume al experimentului, altfel sistemul dă eroare.
 
-    \item \textbf{ Numărul de meciuri jucate în cadrul experimentului }. Este un număr întreg, $>=1$ (valoarea default 1).
+    \item \textbf{ Numărul de meciuri din cadrul experimentului }. Este un număr întreg, $>=1$ (valoarea default 1).
 
-    \item \textbf{ Configurația proprie a fiecărui meci }.
+    \item \textbf{ Configurația fiecărui meci în parte.}
 \end{enumerate}
 
+Când se rulează experimentul, se vor juca toate meciurile componente.
 
-Experimentele vor fi stocate sub formă de fișier .json. ??
+\section{Sesiunea.}
+\textbf{\color{red}{Sesiunea = Unul sau mai multe experimente grupate împreună.} }
 
-Poate și constrângerile + grupurile predefinite de constrângeri să fie .json ???
+\underline{Parametrii de configurare ai unei sesiuni sunt}:
+\begin{enumerate}
+    \item \textbf{ Numele sesiunii }. Acesta identifică unic sesiunea, de tip string. Este obligatorie precizarea unui nume al experimentului, altfel sistemul dă eroare.
+
+    \item \textbf{ Numărul de experimente din cadrul sesiunii}. Este un număr întreg, $>=1$ (valoarea default 1).
+    \item \textbf{Numărul de experimente pe care să le ruleze în paralel.}. Număr întreg mai mic sau egal cu numărul de experimente din sesiune. Fiecare experiment are asociat un singur Runtime.
+
+    \item \textbf{ Configurația fiecărui meci în parte.}
+
+    \item Care experimente vor rula în paralel și care nu. Mai întâi voi rula experimentele în paralele și după celelalte.
+\end{enumerate}
+
+Când se rulează experimentul, se vor juca toate meciurile componente.
 
 \section{Setup-ul experimental}
 \subsection{Elementele Setup-ului experimental}
@@ -937,6 +945,4 @@ Dacă, în timpul funcționării, unul din membru al perechii dispare brusc(ex: 
             \item Managerul și WRAPPER-ul vor încerca să se reconecteze, la infinit.
         \end{enumerate}
 \end{itemize}
-Capibara - capibara.
-Acesta este un super duper update.
 \end{document}
