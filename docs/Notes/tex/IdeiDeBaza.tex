@@ -15,10 +15,6 @@
 \begin{document}
 \maketitle
 
-Acest document este primul document tip notiță, îl folosesc ca să prezint ideile inițiale, generale.
-
-Din acest document au pornit primele idei. care au migrat mai departe către celelalte documente.
-
 \section{Motivație.}
 Am pornit de la ideea de Reinforcement Learning/Deep Reinforcement Learning.
 
@@ -63,61 +59,88 @@ Urmăresc să studiez partea de RL/DRL prin efectuarea de diverse experimente fo
 
 Prin urmare, este nevoie să efectuez diverse experimente.
 
-\section{Ce este un experiment}
+\section{Elementele principale ale proiectului.}
+Elementele principale:
+\begin{itemize}
+    \item Meci + reguli predefinite (win conditions, constrângeri)
 
-Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de MicroRTS, jucate fie Agenți-Agenți, fie Agenți-AI default din joc, în diverse configurații.} }\\
+    \item Experiment - grup de meciuri predefinit.
 
-\underline{Parametrii de configurare ai unui experiment sunt}:
-\begin{enumerate}
-    \item \textbf{ Numele experimentului }. Acesta reprezintă si un ID care identifică unic experimentul, de tip string. Este obligatorie precizarea unui nume al experimentului, altfel sistemul dă eroare pentru că el identifică unic experientul.
+    \item Sesiune - grup de experimente predefinit
 
-    \item \textbf{ Numărul de meciuri jucate în cadrul experimentului }. Este un număr întreg, $>=1$ (valoarea default 1).
+    \item Mai multe sesiuni - mai multe grupuri de experimente predefinite.
+\end{itemize}
 
-    \item \textbf{ Configurația proprie a fiecărui meci }.
-\end{enumerate}
+\section{Meciul}
+Un meci, cum îi spune și numele, reprezintă un meci de MicroRTS jucat de unul, doi, sau mai mulți jucători virtuali.
+
+Un jucător virtual reprezintă ori un agent RL/DRL dezvoltat de mine ori AI-ul default din Java cu care vine jocul.
+
+Meciul este executat de către jocul MicroRTS.
+
+Meciul poate fi vizualizat, în timp real, prin Vizualizator sau poate să nu fie vizualizat, doar executat, iar rezultatele să fie transmise mai departe.\\
 
 \underline{Parametrii de configurare ai unui meci sunt}:
 \begin{enumerate}
-    \item \textbf{ Numărul de jucători }(Număr întreg, $>=2$, valoarea default 2):
+    \item \textbf{ Numărul de jucători. }
+
+    Indică numărul de jucători ai meciului.
+
+    Este un număr întreg, $>=2$, cu valoarea default 2.
 
     Momentan jocul este hardcodat pentru 2 jucători.
 
-    Fă lucrurile să funcționeze pentru 2 jucători și DACA MAI RĂMÂNE TIMP, fă modificările necesare pentru mai mult de 2 jucători.
+    NOTĂ: Pentru un meci menține 2 jucători default. Pune în codul python un parametru de configurare care definește numărul de jucători, default 2. Mai întâi lucrurile trebuiesc să meargă pentru 2 jucători și DACĂ RĂMÂNE TIMP, adaugă suport pentru mai mulți.
 
-    Menține această idee, numărul de jucători, ca parametru pentru experimente, chiar dacă el va fi întotdeauna 2.
+    \item \textbf{Asocierea jucător - AI.}
 
-    \item \textbf{Jucătorii în sine - cine sunt jucătorii ??}
+    Indică asocierea dintre jucătorul virtual și AI.
 
-    Indică, în clar, cine este fiecare jucător în parte. Un jucător poate fi un agent dezvoltat în cadrul proiectului SAU un AI default din joc.
+    Mai exact, precizează care Agent(DR/DRL python sau Java din Joc) controlează care jucător virtual.
+
+    Un jucător virtual poate fi un bot java care vine cu jocul sau un agent RL/DRL dezvoltat în proiect.
 
     Dacă un jucător este AI-ul default din joc, gestionarea sa nu mai este făcută de modulul "Agents Module" ci de Manager.
 
-    \item \textbf{Vreau să văd desfășurarea meciului ??}
+    \item \textbf{Folosirea Vizualizatorului.}
 
-        Existența unui flag, în configurarea meciului, care îmi indică dacă vreau sau nu să văd desfășurarea meciului.
+        Jocul pune la dispoziție un instrument numit Vizualizator prin care se poate vedea desfășurarea jocului.
 
-        Dacă nu vreau să văd ce se întâmplă în meci atunci jocul va rula simularea ca headless, fără vizualizator, iar la final îmi va furniza rezultatele.
+        Practic, vorbim despre un flag care indică dacă se dorește vizualizarea în timp real, cu ajutorul Vizualizatorului, a meciului sau dacă se dorește doar execuția simulării fără vizualizare.
 
-        Dacă vreau să văd ce se întâmplă în meci, atunci jocul va porni o fereastră separata, un vizualizator, unde voi vedea ceea ce se întâmplă, iar la final va furniza rezultatele.Jocul are deja implementat un vizualizator, dar probabil, va trebui să îl modific.
+        Jocul are deja implementat un Vizualizator - îl modific pe acela.
 
-        VREAU SA ÎNCHID VIZUALIZATORUL LA FINAL DE MECI ???? PUN FLAG DACA VREAU SAU NU ASTA ????
+        Dacă meciul nu folosește Vizualizatorul - rulează headless.
 
+        După ce meciul se termină, aștept un timp apoi închid automat vizualizatorul.
     \item \textbf{ Harta}:
 
-        Harta este definită ca grid(celule).
+        Harta este definită ca un grid de celule, cu un număr de celule pe orizontală și un număr de celule pe verticală.
 
         O celulă din hartă poate avea 2 stări:
         \begin{itemize}
-            \item \textbf{liberă}: Poate fi tranzitată de către o unitate a oricărui jucător, oricare din jucători poate construi o clădire proprie pe ea, oricare jucători pot construi zid pe ea(dacă au această posibilitate).
+            \item \textbf{liberă}:
 
-            \item \textbf{ocupată}: Nu poate fi tranzitată de nicio unitate, conține o clădire, conține o unitate, conține un zid.
+                Nu conține zid, clădire, unitate.
+
+                Jucătorii pot construi ziduri și clădiri pe ea.
+
+                Unitățile jucătorilor o pot tranzita.
+
+            \item \textbf{ocupată}:
+
+                Conține zid, clădire, unitate.
+
+                Jucătorii nu pot construi nimic pe ea.
+
+                Unitățile jucătorilor nu o pot tranzita.
         \end{itemize}
 
         Zidurile de pe hartă nu permit tranzitarea de către unități și construcția de noi clădiri în interiorul celulelor pe care le ocupă.
 
-        O singură celulă poate fi ocupată doar de o singură entitate. Nu poate fi ocupată de două entități simultan. Prin entitate se înțelege zid, clădire, unitate.
+        O singură celulă poate fi ocupată doar de o singură entitate. Prin entitate se înțelege zid, clădire, unitate.
 
-        Fiecare celulă este identificabilă prin linia și coloana sa, prin urmare o poziție este identificabilă prin linia și coloana sa, linia i, coloana j.
+        Fiecare celulă este identificabilă prin linia și coloana sa, ex: linia i, coloana j.
 
         nr-cel-orizontală, nr întreg, $>=1$, nr-cel-verticală, nr întreg, $>=1$.
 
@@ -135,11 +158,9 @@ Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de Micr
 
                 Este un string. Trebuie obligatoriu precizat alfel sistemul dă eroare.
 
-            \item \textbf{Calea absolută către fișierul hărții (inclusiv numele fișierului hărții - exprimat anterior)}.
+                Notă: voi folosi obiecte de tip pathlib cu căi absolute ca să precizez locațiile hărților.
 
-                Este un obiect de tip pathlib.Path inițializat cu un string care conține calea absolută către fișierul hărții. Trebuie obligatoriu precizat altfel sistemul dă eroare.
-
-            \item \textbf{Dimensiunea hărții}.
+           \item \textbf{Dimensiunea hărții}.
 
                 Este nr-cel-orizontală x nr-cel-verticală.
 
@@ -168,68 +189,82 @@ Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de Micr
                           \begin{itemize}
                             \item Fiecare nod de resurse în parte. (câte resurse are fiecare nod în parte.). Probabil număr întreg pozitiv $>=1$, dar verifica în cod.
 
-                            \item Toate atributele clădirilor inițiale ale jucătorilor. (health, armor, etc. - nu stiu încă cât de mult se aplică dar sigur sigut trebuie să fie.) . Probabil numere întregi pozitive $>=1$, verifică în cod
+                            \item Toate atributele clădirilor inițiale ale jucătorilor. (health, armor, etc. - nu stiu încă cât de mult se aplică dar sigur sigur trebuie să fie.) . Probabil numere întregi pozitive $>=1$, verifică în cod
 
                             \item Toate atributele unităților inițiale ale jucătorilor. (health, mana, attack damage, attack speed, armor, etc. - la fel nu stiu cat de mult se aplica dar sigur trebuie să fie.). Probabil numbere întregi pozitive $>=1$, verifică în cod.
                           \end{itemize}
                 \end{enumerate}
         \end{enumerate}
 
-    \item \textbf{Win Conditions - Condițiile de câștig ale meciului}
+    \item  \textbf{Regulile predefinite ale meciului.}
 
-        Vezi următoarea secțiune legată de constrângeri.
+        Am pus în cerințele proiectului faptul că meciurile trebuie să respecte anumite reguli predefinite.
 
-    \item \textbf{Constrângerea sau grupul de constrângeri aplicabile asupra meciului curent.}
-
-        Vezi următoarea secțiune legată de constrângeri.
+        Regulile predefinite sunt de două tipuri:
+        \begin{enumerate}
+            \item Win Conditions - regulile(condițiile) care trebuiesc îndeplinite pentru a exista un câștigător.
+            \item Constrângeri - regulile(condițiile) impuse asupra meciului.
+        \end{enumerate}
 \end{enumerate}
 
-Experimentele vor fi stocate sub formă de fișier .json. ??
+\section{Regulile predefinite ale unui meci.}
+Regulile predefinite ale unui meci fac parte din parametrii de configurare ai meciului.
 
-Poate și constrângerile + grupurile predefinite de constrângeri să fie .json ???
+Regulile predefinite sunt de două tipuri:
+\begin{enumerate}
+    \item Win Conditions - regulile(condițiile) care trebuiesc îndeplinite pentru a exista un câștigător.
 
-\section{Constrângeri}
-\subsection{Ce este o constrângere}
-Am plecat de la ideea inițială din cerința temei de a impune anumite reguli/condiții/limitări agenților.
+    \item Constrângeri - regulile(condițiile) impuse asupra meciului.
+\end{enumerate}
 
-\textbf{\color{red}{O constrângere înseamnă o singură condiție/regulă/limitare impusă care trebuie, obligatoriu, respectată. } }
+\subsection{Constrângerile unui meci.}
+\textbf{\color{red}{CONSTRÂNGERE = o singură condiție, regulă, limitare care trebuie respectată obligatoriu pentru meciul curent.} }
 
-\textbf{\color{red}{CONSTRÂNGERE = condiție, regulă, limitare care trebuie respectată obligatoriu.} }
+Fiecare constrângere, în parte, este denumită sugestiv, numele fiind unic.
 
-Fiecare constrângere individuală este denumită sugestiv(tipul numelui este de tip String).
+\subsubsection{Grupuri de constrângeri.}
+Două sau mai multe constrângeri individuale se pot grupa într-un grup predefinit având un nume sugestiv, unic.
 
-\subsection{Grupuri predefinite de constrângeri}
-Două sau mai multe constrângeri individuale pot fi grupate într-un grup predefinit de constrângeri denumit sugestiv(tipul numelui este de tip String).
+NOTĂ: în cod, trebuie să ai grijă să nu ai aceleași nume între constrângerile individuale și grupurile predefinite. Deci fiecare constrângere individuală și fiecare grup de constrângeri au nume unice.
 
-Trebuie să găsești o modalitate prin care să indici că un nume dat aparține unei constrângeri individuale sau unui grup predefinit. Deci trebuie cumva să faci diferența dintre numele unei constrângeri individuale și numele unui grup predefinit de constrângeri, să indici cumva că una e individuală și cealaltă e un grup predefinit - Sa nu ai coliziuni de nume????.
+Un grup de constrângeri trebuie să aibă minim doi membri. DE CE? - pentru că nu are rost să formezi un grup numai cu un singur membru, acea constrângere o poți folosi individual acolo unde ai nevoie.
 
-Un grup predefinit trebuie să aibă minim doi membri. DE CE? - pentru că nu are rost să formezi un grup predefinit numai cu un singur membru, acea constrângere o poți folosi individual acolo unde ai nevoie.
+Un grup poate avea un număr nelimitat de membri.
 
-Nu există limitare astupa numărului maxim de membri pe care un grup predefinit îl poate avea.
+Pentru un grup, toate constrângerile trebuiesc validate(îndeplinite) cumulativ (nu în același timp) adică validez, pe rând, constrângerea atunci când ea se îndeplinește.
 
-Toate constrângerile unui grup predefinit trebuiesc îndeplinite cumulativ(deci fiecare pe rând, nu trebuie toate să fie validate în același moment de timp t).
+Membrii unui grup nu trebuie să intre în conflict între ei.
 
-Toate constrângerile unui grup predefinit nu trebuie să fie în conflict între ele.
-
-În cadrul experimentelor, pentru fiecare meci în parte, pot alege să asociez, fie nicio constrângere (fără condiții/limitări/reguli), fie o singură constrângere individuală, fie un sigur grup predefinit de constrângeri.
-
-Asocierea, pentru meciul curent, o fac prin folosirea numelui constrângerii individuale sau a grupului predefinit.
-
-\subsection{Win Conditions - condiții/reguli de câștig ale meciului}
-Am nevoie de o modalitate prin care trebuie să decid cum va fi câștigat meciul. Din cauza faptului că, oricum am acest sistem de constrângeri, m-am gândit că ar fi oportun să îl folosesc și pentru condițiile de Win ale meciului, fărâ a mai fi nevoie de alt sitem.
-
-Prin urmare \textbf{ \color{red}{Win Conditions (condițiile, regulile de câștig ale meciului) - reprezintă un grup predefinit de constrângeri care indică ceea ce trebuie făcut pentru câștigarea meciului.} }
-
-Se aplică toate regulile prezentate pentru grupurile predefinite de constrângeri, cu excepțiile:
+Pentru un meci dat, pot alege să folosesc:
 \begin{itemize}
-    \item Un grup predefinit de tip Win Conditions poate avea minim un membru. DE CE ?? - pentru că există situații unde vreau numai o singură condiție de win, iar așa o pot opține ușor.
+    \item Fie niciun fel de constrângere.
 
-    \item Un grup predefinit de tip Win Conditions trebuie OBLIGATORIU asociat fiecărui meci dintr-un experiment. DE CE ?? - altfel cum aș ști cum se câștigă meciul, cum aș sti când trebuie să mă opresc.
+    \item Fie o singură constrângere individuală.
 
-    \item În proiect nu există un singur grup predefinit de tip Win Conditions, pot avea oricâte vreau, din acest motiv, trebuie găsită o modalitate de a face diferența dintre grupurile predefinite de tip Win Conditions și toate celelalte.
+    \item Fie un sigur grup.
+
+    \item Fie mai multe grupuri.
 \end{itemize}
 
-Pentru fiecare meci din cadrul unui experiment, trebuie obligatoriu să asociez un grup predefinit de tip Win Condition și optional o constrângere sau un grup predefinit de constrângeri.
+Pot alege să nu folosesc niciun fel de constrângere, pentru un meci, dacă asta doresc.
+
+Acestea fac parte din parametrii de configurare ai meciului.
+
+\subsection{Win Conditions.}
+\textbf{\color{red}{ Win Condition = condițiile (regulile) care trebuiesc îndeplinite pentru a câștiga meciul. } }
+
+Win conditions reprezintă tot un grup de constrângeri, dar aparte. Se aplică toate ideile prezentate la grupurile de constrângeri cu următoarele excepții:
+\begin{itemize}
+    \item Pentru un meci dat, Win conditions este un singur grup, unic altfel sistemul dă eroare.
+
+    \item Pentru un meci dat, Win conditions trebuiesc fixate obligatoriu altfel sistemul dă eroare.
+
+    \item Pentru un meci dat, Win conditions pot conține un singur membru.
+
+    \item Win conditions se asociază fiecărui meci dintr-un experiment.
+\end{itemize}
+
+Ca o concluze, pentru un meci individual, trebuie obligatoriu să îi asociez Win conditions și optional constrângeri.
 
 \subsection{Idei de constrângeri}
 
@@ -276,6 +311,30 @@ Constrângeri (idei)[ MAI TREBUIE LUCRAT AICI ]:
 Nu în ultimul rând, constrângerile for fi gestionate de către Manager.
 
 NOTĂ: FĂ SĂ MEARGĂ, în etapa inițială, constrângerile de tip win condition foarte simple, gen distrugerea tuturor clădirilor și unităților inamicului, etc., după aceea orientează-te către altele mai sofisticate. STABILEȘTE-ȚI o listă inițială de constrângeri + O ordine de implementare. Mergi de la simplu la complex.
+
+\section{Ce este un experiment}
+
+\section{Ce este o sesiune}
+
+
+
+\section{Ce este un experiment}
+
+Un experiment înseamnă: \textbf{\color{red}{Unul sau mai multe meciuri de MicroRTS, jucate fie Agenți-Agenți, fie Agenți-AI default din joc, în diverse configurații.} }\\
+
+\underline{Parametrii de configurare ai unui experiment sunt}:
+\begin{enumerate}
+    \item \textbf{ Numele experimentului }. Acesta reprezintă si un ID care identifică unic experimentul, de tip string. Este obligatorie precizarea unui nume al experimentului, altfel sistemul dă eroare pentru că el identifică unic experientul.
+
+    \item \textbf{ Numărul de meciuri jucate în cadrul experimentului }. Este un număr întreg, $>=1$ (valoarea default 1).
+
+    \item \textbf{ Configurația proprie a fiecărui meci }.
+\end{enumerate}
+
+
+Experimentele vor fi stocate sub formă de fișier .json. ??
+
+Poate și constrângerile + grupurile predefinite de constrângeri să fie .json ???
 
 \section{Setup-ul experimental}
 \subsection{Elementele Setup-ului experimental}
@@ -878,5 +937,6 @@ Dacă, în timpul funcționării, unul din membru al perechii dispare brusc(ex: 
             \item Managerul și WRAPPER-ul vor încerca să se reconecteze, la infinit.
         \end{enumerate}
 \end{itemize}
-
+Capibara - capibara.
+Acesta este un super duper update.
 \end{document}
